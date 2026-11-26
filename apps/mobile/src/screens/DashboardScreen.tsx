@@ -12,6 +12,7 @@ import { AnimatedPercent } from '../components/charging/AnimatedPercent';
 import { colors, iconSize, radius, sizes, spacing } from '../theme';
 import { vehicle } from '../data/mock';
 import { getSeries } from '../data/analyticsData';
+import { useSettingsStore } from '../store/settingsStore';
 import { useChargingStore } from '../store/chargingStore';
 import { rangeKm } from '../utils/charging';
 import { TabScreenNavigation } from '../navigation/types';
@@ -39,6 +40,7 @@ function QuickAction({ icon, label, onPress, active }: QuickActionProps) {
 export function DashboardScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const insets = useSafeAreaInsets();
+  const firstName = useSettingsStore((s) => s.user.name.split(' ')[0]);
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const heroH = Math.max(width * IMAGE_RATIO * 0.78, height * 0.52);
@@ -106,7 +108,7 @@ export function DashboardScreen() {
           </View>
 
           <Animated.View style={[styles.greeting, greetStyle]}>
-            <AppText variant="callout" color="textSecondary" style={{ letterSpacing: 1 }}>GOOD MORNING, ELIS</AppText>
+            <AppText variant="callout" color="textSecondary" style={{ letterSpacing: 1 }}>GOOD MORNING, {firstName.toUpperCase()}</AppText>
             <AppText variant="title1">{vehicle.name}</AppText>
             <View style={styles.status}><View style={styles.dot} /><AppText variant="caption" color="textSecondary">Connected · Parked</AppText></View>
           </Animated.View>

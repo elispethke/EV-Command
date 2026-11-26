@@ -2,3 +2,12 @@ node_modules/
 .DS_Store
 *.log
 .pnpm-store/
+
+# Firebase / segredos locais (nunca versionar)
+GoogleService-Info.plist
+google-services.json
+.env
+.env.*
+!.env.example
+.firebase/
+firebase-debug.log

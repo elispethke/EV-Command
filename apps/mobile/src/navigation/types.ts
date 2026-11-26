@@ -25,3 +25,10 @@ export const PARENT_TAB: Partial<Record<keyof TabParamList, keyof TabParamList>>
 };
 
 export type TabScreenNavigation = BottomTabNavigationProp<TabParamList>;
+
+// Pilha de autenticação (usuário sem sessão).
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  ForgotPassword: undefined;
+};

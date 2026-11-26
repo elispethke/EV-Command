@@ -1,25 +1,11 @@
 import React from 'react';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors } from '../theme';
-import { DashboardScreen } from '../screens/DashboardScreen';
-import { StationsScreen } from '../screens/StationsScreen';
-import { RoutePlannerScreen } from '../screens/RoutePlannerScreen';
-import { AnalyticsScreen } from '../screens/AnalyticsScreen';
-import { ProfileScreen } from '../screens/ProfileScreen';
-import { ChargingSessionScreen } from '../screens/ChargingSessionScreen';
-import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
-import { HelpScreen } from '../screens/profile/HelpScreen';
-import { MyVehicleScreen } from '../screens/profile/MyVehicleScreen';
-import { NotificationsScreen } from '../screens/profile/NotificationsScreen';
-import { PreferencesScreen } from '../screens/profile/PreferencesScreen';
-import { SecurityScreen } from '../screens/profile/SecurityScreen';
-import { LoginScreen } from '../screens/LoginScreen';
-import { useSettingsStore } from '../store/settingsStore';
-import { TabBar } from './TabBar';
-import { TabParamList } from './types';
-
-const Tab = createBottomTabNavigator<TabParamList>();
+import { SplashScreen } from '../features/auth/screens/SplashScreen';
+import { useAuthStore } from '../features/auth/authStore';
+import { useAuthBootstrap } from '../features/auth/useAuthBootstrap';
+import { AuthNavigator } from './AuthNavigator';
+import { MainNavigator } from './MainNavigator';
 
 // Tema de navegação alinhado ao design system: evita flash branco entre transições.
 const navTheme = {
@@ -27,28 +13,18 @@ const navTheme = {
   colors: { ...DarkTheme.colors, background: colors.background, card: colors.surface, border: colors.border, primary: colors.primary, text: colors.textPrimary },
 };
 
+// Porteiro de rotas. A decisão só acontece depois que a Splash terminou, e a Splash só termina
+// depois que o Firebase respondeu (initializing=false): Home e Login nunca "piscam" antes da verificação.
+// Como cada navegador é montado só para o seu estado, o usuário autenticado não consegue "voltar" ao Login
+// (nem o contrário), e as telas principais não existem sem sessão.
 export function RootNavigator() {
-  const loggedIn = useSettingsStore((s) => s.loggedIn);
-  // Sem sessão: só a tela de login. Ao sair do Profile o usuário cai aqui (e a navegação é remontada).
-  if (!loggedIn) return <LoginScreen />;
+  useAuthBootstrap();
+  const introDone = useAuthStore((s) => s.introDone);
+  const user = useAuthStore((s) => s.user);
+  if (!introDone) return <SplashScreen />;
   return (
-    <NavigationContainer theme={navTheme}>
-      {/* backBehavior="history": o histórico é deduplicado (não é uma pilha completa).
-          Por isso a volta passa por useGoBack, que tem fallback para Home. */}
-      <Tab.Navigator backBehavior="history" tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
-        <Tab.Screen name="Home" component={DashboardScreen} />
-        <Tab.Screen name="Stations" component={StationsScreen} />
-        <Tab.Screen name="Route" component={RoutePlannerScreen} />
-        <Tab.Screen name="Analytics" component={AnalyticsScreen} />
-        <Tab.Screen name="Profile" component={ProfileScreen} />
-        <Tab.Screen name="ChargingSession" component={ChargingSessionScreen} />
-        <Tab.Screen name="EditProfile" component={EditProfileScreen} />
-        <Tab.Screen name="MyVehicle" component={MyVehicleScreen} />
-        <Tab.Screen name="Notifications" component={NotificationsScreen} />
-        <Tab.Screen name="Preferences" component={PreferencesScreen} />
-        <Tab.Screen name="Security" component={SecurityScreen} />
-        <Tab.Screen name="Help" component={HelpScreen} />
-      </Tab.Navigator>
+    <NavigationContainer theme={navTheme} key={user ? 'main' : 'auth'}>
+      {user ? <MainNavigator /> : <AuthNavigator />}
     </NavigationContainer>
   );
 }

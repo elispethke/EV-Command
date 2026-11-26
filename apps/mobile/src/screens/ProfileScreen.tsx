@@ -9,6 +9,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { SettingsRow } from '../components/SettingsRow';
 import { colors, iconSize, radius, sizes, spacing } from '../theme';
 import { useSettingsStore } from '../store/settingsStore';
+import { signOut } from '../services/firebase/auth';
 import { TabScreenNavigation } from '../navigation/types';
 
 const iconProps = { size: iconSize.md, color: colors.textPrimary } as const;
@@ -17,12 +18,11 @@ export function ProfileScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useSettingsStore((s) => s.user);
   const vehicle = useSettingsStore((s) => s.vehicle);
-  const logout = useSettingsStore((s) => s.logout);
 
   const confirmLogout = () =>
     Alert.alert('Log out', 'You will need to sign in again.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: logout },
+      { text: 'Log out', style: 'destructive', onPress: () => { signOut(); } },
     ]);
 
   return (

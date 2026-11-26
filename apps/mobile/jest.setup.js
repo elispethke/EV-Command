@@ -12,6 +12,7 @@ jest.mock('react-native-reanimated', () => {
   const { View, Text, TextInput } = require('react-native');
   const identity = (v) => v;
   const createAnimatedComponent = (C) => React.forwardRef(({ animatedProps, ...rest }, ref) => React.createElement(C, { ...rest, ...(animatedProps || {}), ref }));
+  const chain = new Proxy(function chainFn() {}, { get: () => chain, apply: () => chain });
   const Easing = new Proxy({}, { get: () => (f) => (typeof f === 'function' ? f : identity) });
   return {
     __esModule: true,
@@ -28,8 +29,12 @@ jest.mock('react-native-reanimated', () => {
     runOnJS: (f) => f,
     runOnUI: (f) => f,
     makeMutable: (v) => ({ value: v }),
-    FadeInDown: { duration: () => ({}) },
-    withTiming: identity,
+    FadeInDown: chain,
+    FadeIn: chain,
+    withTiming: (v, _cfg, cb) => { if (typeof cb === 'function') cb(true); return v; },
+    withSpring: identity,
+    interpolate: (v, i, o) => o[0],
+    interpolateColor: (v, i, o) => o[0],
     withRepeat: identity,
     withDelay: (_d, a) => a,
     withSequence: (...a) => a[a.length - 1],

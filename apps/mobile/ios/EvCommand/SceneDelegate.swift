@@ -2,6 +2,7 @@ import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import UIKit
+import GoogleSignIn
 
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
@@ -39,6 +40,8 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    // Retorno do login Google (URL scheme = REVERSED_CLIENT_ID) antes do deep linking do RN.
+    if let url = URLContexts.first?.url, GIDSignIn.sharedInstance.handle(url) { return }
     RCTLinkingManager.scene(scene, openURLContexts: URLContexts)
   }
 
