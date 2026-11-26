@@ -76,7 +76,7 @@ export function ChargingVisual({ pct, status }: ChargingVisualProps) {
             <EnergyWaves cx={CENTER} cy={RING / 2} radius={INNER} level={progress} active={active} fill={colors.energy} />
             <EnergyParticles count={14} x0={CENTER - INNER * 0.8} x1={CENTER + INNER * 0.8} yBottom={RING / 2 + INNER} yTop={RING / 2 - INNER * 0.5} seed={42} color={colors.energy} active={active} />
           </G>
-          <AnimatedCircle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.energy} strokeWidth={STROKE + 22} fill="none" strokeLinecap="round" rotation={-90} origin={`${CENTER}, ${RING / 2}`} animatedProps={glowProps} />
+          <AnimatedCircle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.energy} strokeWidth={STROKE + 14} fill="none" strokeLinecap="butt" rotation={-90} origin={`${CENTER}, ${RING / 2}`} animatedProps={glowProps} />
           <AnimatedCircle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.energy} strokeWidth={STROKE} fill="none" strokeLinecap="round" rotation={-90} origin={`${CENTER}, ${RING / 2}`} animatedProps={ringProps} />
         </Svg>
         <View style={styles.center} pointerEvents="none">

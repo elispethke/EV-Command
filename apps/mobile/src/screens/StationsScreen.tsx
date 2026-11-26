@@ -64,16 +64,12 @@ export function StationsScreen() {
     const i = visible.findIndex((x) => x.id === id);
     if (i >= 0) listRef.current?.scrollToIndex({ index: i, animated: true, viewPosition: 0 });
   }, [visible]);
-  // Enquadra usuário + estações na parte visível do mapa (acima da bandeja de lista).
-  const fit = useCallback(() => {
-    mapRef.current?.fitToCoordinates([userLocation, ...visible], { edgePadding: { top: insets.top + 130, bottom: winH - sheetTop + 30, left: 50, right: 50 }, animated: true });
-  }, [visible, insets.top, winH, sheetTop]);
   const goRoute = useCallback(() => navigation.navigate('Route'), [navigation]);
 
   return (
     <View style={styles.root}>
-      <MapView ref={mapRef} style={StyleSheet.absoluteFill} userInterfaceStyle="dark" showsPointsOfInterests={false} showsCompass={false} pitchEnabled={false} onMapReady={fit}
-        initialRegion={{ latitude: userLocation.latitude - 0.004, longitude: userLocation.longitude + 0.005, latitudeDelta: 0.07, longitudeDelta: 0.07 }}>
+      <MapView ref={mapRef} style={StyleSheet.absoluteFill} userInterfaceStyle="dark" showsPointsOfInterests={false} showsCompass={false} pitchEnabled={false}
+        initialRegion={{ latitude: 38.667, longitude: -9.15, latitudeDelta: 0.37, longitudeDelta: 0.17 }}>
         <UserMarker coordinate={userLocation} />
         {visible.map((s) => <StationMarker key={s.id} coordinate={s} available={s.available} selected={s.id === selectedId} label={s.name} onPress={() => select(s.id)} />)}
       </MapView>

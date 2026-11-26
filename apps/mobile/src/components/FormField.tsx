@@ -26,6 +26,6 @@ export function FormField<T extends FieldValues>({ control, name, label, error, 
 }
 
 const styles = StyleSheet.create({
-  input: { height: sizes.inputHeight + 6, borderRadius: radius.md, backgroundColor: colors.surface, color: colors.textPrimary, paddingHorizontal: spacing.md, fontSize: 15 },
+  input: { height: sizes.inputHeight + 6, borderRadius: radius.md, backgroundColor: colors.background, color: colors.textPrimary, paddingHorizontal: spacing.md, fontSize: 15 },
   invalid: { borderWidth: 1, borderColor: colors.primary },
 });
