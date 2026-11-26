@@ -10,6 +10,18 @@ export type TabParamList = {
   Analytics: undefined;
   Profile: undefined;
   ChargingSession: undefined;
+  // Telas internas do Profile: ficam no mesmo navegador (barra visível), sem ícone próprio.
+  EditProfile: undefined;
+  MyVehicle: undefined;
+  Notifications: undefined;
+  Preferences: undefined;
+  Security: undefined;
+  Help: undefined;
+};
+
+// Qual aba aparece "ativa" quando uma tela oculta está aberta.
+export const PARENT_TAB: Partial<Record<keyof TabParamList, keyof TabParamList>> = {
+  EditProfile: 'Profile', MyVehicle: 'Profile', Notifications: 'Profile', Preferences: 'Profile', Security: 'Profile', Help: 'Profile',
 };
 
 export type TabScreenNavigation = BottomTabNavigationProp<TabParamList>;

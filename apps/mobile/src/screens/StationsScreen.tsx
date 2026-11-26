@@ -1,90 +1,124 @@
-import React, { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, TextInput, View, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Heart, Search, SlidersHorizontal, Zap } from 'lucide-react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import MapView from 'react-native-maps';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { Navigation, Search, Zap } from 'lucide-react-native';
 import { AppText } from '../components/AppText';
 import { Chip } from '../components/Chip';
-import { MapCanvas } from '../components/MapCanvas';
-import { ScreenHeader } from '../components/ScreenHeader';
+import { StationMarker, UserMarker } from '../components/MapMarkers';
 import { colors, iconSize, radius, sizes, spacing } from '../theme';
-import { Station, stations } from '../data/mock';
+import { Station, stations, userLocation } from '../data/mock';
+import { haversineKm } from '../utils/geo';
+import { TabScreenNavigation } from '../navigation/types';
 
 type PowerFilter = 'all' | 'fast' | 'medium';
-
-// Regra de negócio simples e pura (será extraída para core/algorithms no M3, com testes).
 const matchesFilter = (s: Station, f: PowerFilter) => f === 'all' || (f === 'fast' ? s.powerKw >= 150 : s.powerKw >= 50 && s.powerKw < 150);
+const AVG_CITY_KMH = 30;
+const ROW_H = 92;
 
-const StationRow = React.memo(function StationRowItem({ station }: { station: Station }) {
+// Distância/ETA derivados das coordenadas (haversine), não números fixos.
+const withDistance = (s: Station) => { const km = haversineKm(userLocation, s); return { ...s, km, eta: Math.max(1, Math.round((km / AVG_CITY_KMH) * 60)) }; };
+type StationVM = ReturnType<typeof withDistance>;
+
+const StationRow = React.memo(function StationRowItem({ station, selected, onPress, onNavigate }: { station: StationVM; selected: boolean; onPress: (id: string) => void; onNavigate: () => void }) {
+  const tint = station.available ? colors.energy : colors.warning;
   return (
-    <View style={styles.row}>
-      <View style={styles.thumb}><Zap size={iconSize.lg} color={colors.energy} /></View>
+    <Pressable onPress={() => onPress(station.id)} accessibilityRole="button" accessibilityState={{ selected }} style={[styles.row, selected && styles.rowSelected]}>
+      <View style={[styles.thumb, { backgroundColor: station.available ? colors.energySoft : 'rgba(245,165,36,0.14)' }]}><Zap size={iconSize.lg} color={tint} fill={tint} /></View>
       <View style={{ flex: 1, gap: 2 }}>
-        <AppText variant="headline">{station.name}</AppText>
-        <AppText variant="caption" color="textSecondary">{station.distanceKm} km · {station.etaMin} min</AppText>
-        <View style={styles.avail}>
-          <View style={[styles.dot, { backgroundColor: station.available ? colors.energy : colors.warning }]} />
-          <AppText variant="caption" color={station.available ? 'energy' : 'warning'}>{station.available ? 'Available' : 'Busy'}</AppText>
-        </View>
+        <AppText variant="headline" numberOfLines={1}>{station.name}</AppText>
+        <AppText variant="caption" color="textSecondary">{station.km.toFixed(1)} km · {station.eta} min · {station.powerKw} kW</AppText>
+        <AppText variant="caption" color={station.available ? 'energy' : 'warning'}>{station.available ? 'Available' : 'Busy'} · €{station.pricePerKwh.toFixed(2)}/kWh</AppText>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <AppText variant="callout">€{station.pricePerKwh.toFixed(2)}/kWh</AppText>
-        <AppText variant="caption" color="textSecondary">{station.powerKw} kW</AppText>
-        <Heart size={iconSize.md} color={colors.textSecondary} />
-      </View>
-    </View>
+      {selected && (
+        <Pressable onPress={onNavigate} accessibilityRole="button" accessibilityLabel={`Navigate to ${station.name}`} style={styles.go} hitSlop={8}>
+          <Navigation size={iconSize.md} color={colors.textPrimary} fill={colors.textPrimary} />
+        </Pressable>
+      )}
+    </Pressable>
   );
 });
 
 export function StationsScreen() {
+  const navigation = useNavigation<TabScreenNavigation>();
+  const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  const sheetTop = Math.round(winH * 0.47);
+  const mapRef = useRef<MapView>(null);
+  const listRef = useRef<FlatList<StationVM>>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<PowerFilter>('all');
+  const [selectedId, setSelectedId] = useState<string | null>('s1');
 
-  // useMemo: filtragem O(n) só roda quando a lista, o filtro ou a busca mudam.
-  // A busca será debounced (useDebounce) no M3. Quando a lista vier da API, `stations`
-  // (os dados da query) entra nas dependências do useMemo.
   const visible = useMemo(
-    () => stations.filter((s) => matchesFilter(s, filter) && s.name.toLowerCase().includes(query.trim().toLowerCase())),
+    () => stations.filter((s) => matchesFilter(s, filter) && s.name.toLowerCase().includes(query.trim().toLowerCase())).map(withDistance).sort((a, b) => a.km - b.km),
     [filter, query],
   );
 
+  // Seleciona: a câmera do mapa voa até a estação e a lista rola até a linha correspondente.
+  const select = useCallback((id: string) => {
+    setSelectedId(id);
+    const s = stations.find((x) => x.id === id);
+    if (s) mapRef.current?.animateToRegion({ latitude: s.latitude - 0.004, longitude: s.longitude, latitudeDelta: 0.025, longitudeDelta: 0.025 }, 600);
+    const i = visible.findIndex((x) => x.id === id);
+    if (i >= 0) listRef.current?.scrollToIndex({ index: i, animated: true, viewPosition: 0 });
+  }, [visible]);
+  // Enquadra usuário + estações na parte visível do mapa (acima da bandeja de lista).
+  const fit = useCallback(() => {
+    mapRef.current?.fitToCoordinates([userLocation, ...visible], { edgePadding: { top: insets.top + 130, bottom: winH - sheetTop + 30, left: 50, right: 50 }, animated: true });
+  }, [visible, insets.top, winH, sheetTop]);
+  const goRoute = useCallback(() => navigation.navigate('Route'), [navigation]);
+
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Charging Stations" />
-      <View style={styles.searchRow}>
+    <View style={styles.root}>
+      <MapView ref={mapRef} style={StyleSheet.absoluteFill} userInterfaceStyle="dark" showsPointsOfInterests={false} showsCompass={false} pitchEnabled={false} onMapReady={fit}
+        initialRegion={{ latitude: userLocation.latitude - 0.004, longitude: userLocation.longitude + 0.005, latitudeDelta: 0.07, longitudeDelta: 0.07 }}>
+        <UserMarker coordinate={userLocation} />
+        {visible.map((s) => <StationMarker key={s.id} coordinate={s} available={s.available} selected={s.id === selectedId} label={s.name} onPress={() => select(s.id)} />)}
+      </MapView>
+
+      <SafeAreaView edges={['top']} style={styles.top} pointerEvents="box-none">
         <View style={styles.search}>
           <Search size={iconSize.md} color={colors.textSecondary} />
-          <TextInput value={query} onChangeText={setQuery} placeholder="Search for a charging station" placeholderTextColor={colors.textSecondary} style={styles.input} accessibilityLabel="Search stations" />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search charging stations" placeholderTextColor={colors.textSecondary} style={styles.input} accessibilityLabel="Search stations" />
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Filters" style={styles.filterBtn}><SlidersHorizontal size={iconSize.md} color={colors.textPrimary} /></Pressable>
+        <View style={styles.chips}>
+          <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
+          <Chip label="Fast ≥ 150 kW" active={filter === 'fast'} onPress={() => setFilter('fast')} icon={<Zap size={iconSize.sm} color={colors.primary} />} />
+          <Chip label="Medium" active={filter === 'medium'} onPress={() => setFilter('medium')} icon={<Zap size={iconSize.sm} color={colors.primary} />} />
+        </View>
+      </SafeAreaView>
+
+      <View style={[styles.sheet, { top: sheetTop }]}>
+        <View style={styles.handle} />
+        <AppText variant="headline" style={styles.sheetTitle}>{visible.length} stations nearby</AppText>
+        <FlatList
+          ref={listRef}
+          data={visible}
+          keyExtractor={(s) => s.id}
+          getItemLayout={(_, index) => ({ length: ROW_H, offset: ROW_H * index, index })}
+          renderItem={({ item }) => <StationRow station={item} selected={item.id === selectedId} onPress={select} onNavigate={goRoute} />}
+          ListEmptyComponent={<AppText color="textSecondary" style={{ textAlign: 'center', padding: spacing.xxl }}>No stations match your filters.</AppText>}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: spacing.xl }}
+        />
       </View>
-      <View style={styles.chips}>
-        <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
-        <Chip label="Fast (≥ 150 kW)" active={filter === 'fast'} onPress={() => setFilter('fast')} icon={<Zap size={iconSize.sm} color={colors.primary} />} />
-        <Chip label="Medium (50 – 149 kW)" active={filter === 'medium'} onPress={() => setFilter('medium')} icon={<Zap size={iconSize.sm} color={colors.primary} />} />
-      </View>
-      <MapCanvas height={190} user={{ x: 52, y: 52 }} markers={visible.map((s) => ({ id: s.id, x: s.x, y: s.y, label: s.name }))} style={{ marginTop: spacing.md }} />
-      <FlatList
-        data={visible}
-        keyExtractor={(s) => s.id}
-        renderItem={({ item }) => <StationRow station={item} />}
-        ListEmptyComponent={<AppText color="textSecondary" style={{ textAlign: 'center', padding: spacing.xxl }}>No stations match your filters.</AppText>}
-        style={styles.sheet}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
-      />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  searchRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: sizes.screenPadding },
-  search: { flex: 1, height: sizes.inputHeight, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
-  input: { flex: 1, color: colors.textPrimary, fontSize: 14, padding: 0 },
-  filterBtn: { width: sizes.inputHeight, height: sizes.inputHeight, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  chips: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: sizes.screenPadding, marginTop: spacing.md },
-  sheet: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, marginTop: -spacing.lg, paddingTop: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.screenPadding, paddingVertical: spacing.md },
-  thumb: { width: 64, height: 56, borderRadius: radius.md, backgroundColor: colors.energySoft, alignItems: 'center', justifyContent: 'center' },
-  avail: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  root: { flex: 1, backgroundColor: colors.background },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, gap: spacing.sm, paddingHorizontal: sizes.screenPadding, paddingTop: spacing.sm },
+  search: { height: sizes.inputHeight + 4, borderRadius: radius.xl, backgroundColor: 'rgba(32,34,38,0.92)', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg },
+  input: { flex: 1, color: colors.textPrimary, fontSize: 15, padding: 0 },
+  chips: { flexDirection: 'row', gap: spacing.sm },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.background, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: spacing.sm },
+  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.sm },
+  sheetTitle: { paddingHorizontal: sizes.screenPadding, paddingBottom: spacing.xs },
+  row: { height: ROW_H, flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.lg },
+  rowSelected: { backgroundColor: colors.surface },
+  thumb: { width: 52, height: 52, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  go: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navigation, alignItems: 'center', justifyContent: 'center' },
 });

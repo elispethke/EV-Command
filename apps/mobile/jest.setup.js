@@ -15,17 +15,33 @@ jest.mock('react-native-reanimated', () => {
   const Easing = new Proxy({}, { get: () => (f) => (typeof f === 'function' ? f : identity) });
   return {
     __esModule: true,
-    default: { View, Text, TextInput, createAnimatedComponent },
+    default: { View, Text, TextInput, ScrollView: require('react-native').ScrollView, createAnimatedComponent },
     createAnimatedComponent,
     Easing,
-    useSharedValue: (v) => ({ value: v }),
+    useSharedValue: (v) => ({ value: v, get() { return this.value; }, set(x) { this.value = x; } }),
     useAnimatedProps: (fn) => fn(),
     useAnimatedStyle: (fn) => fn(),
     useReducedMotion: () => false,
+    useAnimatedScrollHandler: () => () => {},
+    useEvent: () => () => {},
+    useHandler: () => ({ context: {}, doDependenciesDiffer: false }),
+    runOnJS: (f) => f,
+    runOnUI: (f) => f,
+    makeMutable: (v) => ({ value: v }),
+    FadeInDown: { duration: () => ({}) },
     withTiming: identity,
     withRepeat: identity,
     withDelay: (_d, a) => a,
     withSequence: (...a) => a[a.length - 1],
     cancelAnimation: () => {},
   };
+});
+
+// react-native-maps é módulo nativo (Apple Maps): em teste vira views simples.
+jest.mock('react-native-maps', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const Box = ({ children }) => React.createElement(View, null, children);
+  const MapView = React.forwardRef((props, ref) => React.createElement(View, { ...props, ref }, props.children));
+  return { __esModule: true, default: MapView, Marker: Box, Polyline: () => null };
 });

@@ -8,6 +8,14 @@ import { RoutePlannerScreen } from '../screens/RoutePlannerScreen';
 import { AnalyticsScreen } from '../screens/AnalyticsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { ChargingSessionScreen } from '../screens/ChargingSessionScreen';
+import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
+import { HelpScreen } from '../screens/profile/HelpScreen';
+import { MyVehicleScreen } from '../screens/profile/MyVehicleScreen';
+import { NotificationsScreen } from '../screens/profile/NotificationsScreen';
+import { PreferencesScreen } from '../screens/profile/PreferencesScreen';
+import { SecurityScreen } from '../screens/profile/SecurityScreen';
+import { LoginScreen } from '../screens/LoginScreen';
+import { useSettingsStore } from '../store/settingsStore';
 import { TabBar } from './TabBar';
 import { TabParamList } from './types';
 
@@ -20,6 +28,9 @@ const navTheme = {
 };
 
 export function RootNavigator() {
+  const loggedIn = useSettingsStore((s) => s.loggedIn);
+  // Sem sessão: só a tela de login. Ao sair do Profile o usuário cai aqui (e a navegação é remontada).
+  if (!loggedIn) return <LoginScreen />;
   return (
     <NavigationContainer theme={navTheme}>
       {/* backBehavior="history": o histórico é deduplicado (não é uma pilha completa).
@@ -31,6 +42,12 @@ export function RootNavigator() {
         <Tab.Screen name="Analytics" component={AnalyticsScreen} />
         <Tab.Screen name="Profile" component={ProfileScreen} />
         <Tab.Screen name="ChargingSession" component={ChargingSessionScreen} />
+        <Tab.Screen name="EditProfile" component={EditProfileScreen} />
+        <Tab.Screen name="MyVehicle" component={MyVehicleScreen} />
+        <Tab.Screen name="Notifications" component={NotificationsScreen} />
+        <Tab.Screen name="Preferences" component={PreferencesScreen} />
+        <Tab.Screen name="Security" component={SecurityScreen} />
+        <Tab.Screen name="Help" component={HelpScreen} />
       </Tab.Navigator>
     </NavigationContainer>
   );

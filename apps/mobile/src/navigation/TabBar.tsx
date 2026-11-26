@@ -5,9 +5,9 @@ import { ChartColumn, House, MapPin, Route as RouteIcon, User } from 'lucide-rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, iconSize, sizes, spacing } from '../theme';
 import { AppText } from '../components/AppText';
-import { TabParamList } from './types';
+import { PARENT_TAB, TabParamList } from './types';
 
-const tabs: Record<Exclude<keyof TabParamList, 'ChargingSession'>, { label: string; Icon: typeof House }> = {
+const tabs: Record<'Home' | 'Stations' | 'Route' | 'Analytics' | 'Profile', { label: string; Icon: typeof House }> = {
   Home: { label: 'Home', Icon: House },
   Stations: { label: 'Stations', Icon: MapPin },
   Route: { label: 'Route', Icon: RouteIcon },
@@ -21,11 +21,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm), height: sizes.tabBarHeight + insets.bottom }]}>
-      {state.routes.map((route, index) => {
+      {state.routes.map((route) => {
         const meta = tabs[route.name as keyof typeof tabs];
         if (!meta) return null; // rotas sem ícone (ChargingSession) não aparecem na barra
         const { label, Icon } = meta;
-        const focused = state.index === index;
+        const current = state.routes[state.index].name as keyof TabParamList;
+        const focused = route.name === (PARENT_TAB[current] ?? current);
         const color = focused ? colors.primary : colors.textSecondary;
         return (
           <Pressable
@@ -36,7 +37,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             testID={`tab-${route.name}`}
             onPress={() => {
               const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+              if (!event.defaultPrevented && (!focused || route.name !== state.routes[state.index].name)) navigation.navigate(route.name);
             }}
             style={styles.item}>
             <Icon size={iconSize.lg} color={color} />

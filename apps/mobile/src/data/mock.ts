@@ -5,14 +5,16 @@ export type PowerCategory = 'fast' | 'medium' | 'slow';
 export interface Station {
   id: string;
   name: string;
-  distanceKm: number;
-  etaMin: number;
+  address: string;
   pricePerKwh: number;
   powerKw: number;
   available: boolean;
-  x: number; // posição normalizada no mapa estilizado
-  y: number;
+  latitude: number;
+  longitude: number;
 }
+
+// Posição simulada do usuário (Lisboa, Marquês de Pombal). Distância e ETA são calculados a partir dela.
+export const userLocation = { latitude: 38.7253, longitude: -9.1500 };
 
 export const vehicle = {
   name: 'My EV',
@@ -25,21 +27,35 @@ export const vehicle = {
 };
 
 export const stations: Station[] = [
-  { id: 's1', name: 'EV Go Station', distanceKm: 2.4, etaMin: 5, pricePerKwh: 0.42, powerKw: 150, available: true, x: 18, y: 18 },
-  { id: 's2', name: 'ChargeHub', distanceKm: 3.8, etaMin: 7, pricePerKwh: 0.38, powerKw: 250, available: true, x: 74, y: 30 },
-  { id: 's3', name: 'Volt Point', distanceKm: 5.1, etaMin: 10, pricePerKwh: 0.35, powerKw: 90, available: false, x: 34, y: 66 },
-  { id: 's4', name: 'GreenCharge', distanceKm: 6.7, etaMin: 13, pricePerKwh: 0.31, powerKw: 50, available: true, x: 80, y: 70 },
+  { id: 's1', name: 'Saldanha Fast Hub', address: 'Av. da República, Lisboa', pricePerKwh: 0.42, powerKw: 150, available: true, latitude: 38.7351, longitude: -9.1450 },
+  { id: 's2', name: 'Rossio ChargePoint', address: 'Praça da Figueira, Lisboa', pricePerKwh: 0.38, powerKw: 250, available: true, latitude: 38.7140, longitude: -9.1385 },
+  { id: 's3', name: 'Alcântara Volt', address: 'Rua da Cozinha Económica, Lisboa', pricePerKwh: 0.35, powerKw: 90, available: false, latitude: 38.7040, longitude: -9.1773 },
+  { id: 's4', name: 'Campo Grande Green', address: 'Campo Grande, Lisboa', pricePerKwh: 0.31, powerKw: 50, available: true, latitude: 38.7603, longitude: -9.1568 },
+  { id: 's5', name: 'Parque das Nações Ultra', address: 'Alameda dos Oceanos, Lisboa', pricePerKwh: 0.45, powerKw: 350, available: true, latitude: 38.7676, longitude: -9.0943 },
+  { id: 's6', name: 'Belém Riverside', address: 'Av. da Índia, Lisboa', pricePerKwh: 0.36, powerKw: 120, available: true, latitude: 38.6968, longitude: -9.2060 },
 ];
 
+import { ROUTE_COORDS, ROUTE_DISTANCE_KM, ROUTE_DURATION_MIN } from './routeGeometry';
+import { nearestIndex } from '../utils/geo';
+
+const toLatLng = ([latitude, longitude]: readonly [number, number]) => ({ latitude, longitude });
+export const routePath = ROUTE_COORDS.map(toLatLng);
+
+// Paradas de recarga ao longo da rota: pontos reais da polilinha mais próximos de cada cidade.
+const stopFor = (id: string, name: string, city: { latitude: number; longitude: number }, minutes: number) => ({
+  id, name, minutes, ...routePath[nearestIndex(routePath, city)],
+});
+const CHARGE_MIN = 25;
+
 export const route = {
-  origin: 'Current location',
+  origin: 'Porto, PT',
   destination: 'Lisbon, PT',
-  distanceKm: 428,
-  durationLabel: '5h 12m',
-  arrivalBatteryPct: 62,
-  chargingStops: 2,
-  path: [{ x: 6, y: 16 }, { x: 24, y: 34 }, { x: 40, y: 38 }, { x: 52, y: 54 }, { x: 66, y: 66 }, { x: 80, y: 60 }, { x: 94, y: 36 }],
-  stops: [{ id: 'r1', x: 40, y: 38 }, { id: 'r2', x: 66, y: 66 }],
+  distanceKm: ROUTE_DISTANCE_KM,
+  durationMin: ROUTE_DURATION_MIN + CHARGE_MIN,
+  durationLabel: `${Math.floor((ROUTE_DURATION_MIN + CHARGE_MIN) / 60)}h ${(ROUTE_DURATION_MIN + CHARGE_MIN) % 60}m`,
+  arrivalBatteryPct: 41,
+  chargingStops: 1,
+  stops: [stopFor('r1', 'Leiria Ultra Charge', { latitude: 39.7437, longitude: -8.8071 }, CHARGE_MIN)],
 };
 
 export const chargingSession = {

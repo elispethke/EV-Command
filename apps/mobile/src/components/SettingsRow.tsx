@@ -8,15 +8,17 @@ interface SettingsRowProps {
   icon: React.ReactNode;
   label: string;
   onPress: () => void;
+  detail?: string;
   destructive?: boolean;
   last?: boolean;
 }
 
-export function SettingsRow({ icon, label, onPress, destructive, last }: SettingsRowProps) {
+export function SettingsRow({ icon, label, onPress, detail, destructive, last }: SettingsRowProps) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, !last && styles.divider, pressed && { opacity: 0.7 }]}>
       <View style={styles.icon}>{icon}</View>
       <AppText variant="body" color={destructive ? 'primary' : 'textPrimary'} style={{ flex: 1 }}>{label}</AppText>
+      {detail ? <AppText variant="callout" color="textSecondary">{detail}</AppText> : null}
       {!destructive && <ChevronRight size={iconSize.md} color={colors.textSecondary} />}
     </Pressable>
   );

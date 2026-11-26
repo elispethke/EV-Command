@@ -11,10 +11,11 @@ const AnimatedTextInput = Animated.createAnimatedComponent(TextInput as React.Co
 interface AnimatedPercentProps {
   value: SharedValue<number>;
   initial: number;
+  align?: 'left' | 'center';
 }
 
 // Número que "rola" de 18% → 19% → 20% sem re-renderizar o React a cada frame.
-export function AnimatedPercent({ value, initial }: AnimatedPercentProps) {
+export function AnimatedPercent({ value, initial, align = 'center' }: AnimatedPercentProps) {
   const animatedProps = useAnimatedProps(() => ({ text: `${Math.round(value.value)}%` }));
   return (
     <AnimatedTextInput
@@ -22,7 +23,7 @@ export function AnimatedPercent({ value, initial }: AnimatedPercentProps) {
       pointerEvents="none"
       defaultValue={`${Math.round(initial)}%`}
       animatedProps={animatedProps}
-      style={styles.text}
+      style={[styles.text, align === 'left' && { textAlign: 'left', minWidth: 0 }]}
       accessibilityRole="text"
     />
   );
