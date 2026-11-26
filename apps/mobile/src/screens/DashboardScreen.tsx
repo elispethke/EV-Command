@@ -11,6 +11,8 @@ import { ProgressBar } from '../components/ProgressBar';
 import { TrendBadge } from '../components/TrendBadge';
 import { colors, iconSize, radius, sizes, spacing } from '../theme';
 import { vehicle } from '../data/mock';
+import { useChargingStore } from '../store/chargingStore';
+import { rangeKm } from '../utils/charging';
 import { TabScreenNavigation } from '../navigation/types';
 
 interface QuickActionProps {
@@ -31,6 +33,8 @@ function QuickAction({ icon, label, onPress, active }: QuickActionProps) {
 
 export function DashboardScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
+  // Bateria vem do estado compartilhado: se a recarga avança, a Home acompanha.
+  const batteryPct = useChargingStore((s) => s.socPct);
   const [locked, setLocked] = useState(true);
   const [defrost, setDefrost] = useState(false);
 
@@ -74,15 +78,15 @@ export function DashboardScreen() {
         <Card style={{ gap: spacing.md }}>
           <View style={styles.batteryRow}>
             <View style={styles.batteryLeft}>
-              <View style={styles.batteryIcon}><View style={[styles.batteryFill, { height: `${vehicle.batteryPct}%` }]} /></View>
-              <AppText variant="title1">{vehicle.batteryPct}%</AppText>
+              <View style={styles.batteryIcon}><View style={[styles.batteryFill, { height: `${batteryPct}%` }]} /></View>
+              <AppText variant="title1">{batteryPct}%</AppText>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <AppText variant="title2">{vehicle.rangeKm} km</AppText>
+              <AppText variant="title2">{rangeKm(batteryPct)} km</AppText>
               <AppText variant="caption" color="textSecondary">Estimated range</AppText>
             </View>
           </View>
-          <ProgressBar value={vehicle.batteryPct} />
+          <ProgressBar value={batteryPct} />
         </Card>
 
         <View style={styles.actions}>
