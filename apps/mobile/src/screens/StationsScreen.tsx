@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import MapView from 'react-native-maps';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Navigation, Search, Zap } from 'lucide-react-native';
 import { AppText } from '../components/AppText';
@@ -42,7 +42,6 @@ const StationRow = React.memo(function StationRowItem({ station, selected, onPre
 
 export function StationsScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
-  const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const sheetTop = Math.round(winH * 0.47);
   const mapRef = useRef<MapView>(null);
