@@ -1,0 +1,4 @@
+# Fluxos E2E do EV Command (Maestro). Rodam contra o Firebase Emulator Suite, nunca contra produção.
+# Como executar: `pnpm e2e` (ver README na raiz do app).
+flows:
+  - flows/*

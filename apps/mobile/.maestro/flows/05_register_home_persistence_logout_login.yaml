@@ -1,0 +1,68 @@
+appId: com.evcommand.app
+name: Fluxo completo - cadastro, Home, persistência de sessão, logout e novo login
+env:
+  PASSWORD: "E2e-Senha-2026"
+---
+- runScript: ../scripts/uniqueEmail.js
+- runFlow: ../subflows/to_login.yaml
+
+# 1) Cadastro real (Auth Emulator) -> cai direto na Home
+- tapOn: "Sign Up"
+- tapOn: "Full Name"
+- inputText: "E2E Driver"
+- pressKey: Enter
+- tapOn: "Email"
+- inputText: ${output.email}
+- pressKey: Enter
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- tapOn: "Confirm Password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- tapOn: "Accept Terms of Service and Privacy Policy"
+- tapOn:
+    text: "Create Account"
+    index: 1
+- extendedWaitUntil:
+    visible: "Estimated range"
+    timeout: 20000
+- assertVisible: "GOOD MORNING, E2E"
+- assertNotVisible: "Welcome Back"
+
+# 2) Perfil gravado no Firestore (sem senha) pelas regras reais
+- runScript:
+    file: ../scripts/assertProfile.js
+    env:
+      EMAIL: ${output.email}
+
+# 3) Persistência: fecha e reabre o app SEM limpar estado -> Splash -> Home direto, sem Login
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Estimated range"
+    timeout: 40000
+- assertNotVisible: "Welcome Back"
+- assertNotVisible: "Enter"
+
+# 4) Logout -> Login; a Home deixa de existir
+- runFlow: ../subflows/logout.yaml
+- assertNotVisible: "Estimated range"
+
+# 5) Login com a conta criada -> Home
+- tapOn: "Email"
+- inputText: ${output.email}
+- pressKey: Enter
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- tapOn: "Log In"
+- extendedWaitUntil:
+    visible: "Estimated range"
+    timeout: 20000
+- assertVisible: "GOOD MORNING, E2E"
+
+# 6) Navegação principal continua funcionando autenticado
+- tapOn: "Analytics"
+- assertVisible: "Efficiency comparison"
+- tapOn: "Home"

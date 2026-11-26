@@ -1,0 +1,15 @@
+appId: com.evcommand.app
+name: Login valida campos antes de chamar o Firebase
+---
+- runFlow: ../subflows/to_login.yaml
+- tapOn: "Log In"
+- assertVisible: "Email is required"
+- assertVisible: "Password is required"
+- tapOn: "Email"
+- inputText: "isto-nao-e-email"
+- tapOn: "Password"
+- inputText: "x"
+- hideKeyboard
+- tapOn: "Log In"
+- assertVisible: "Enter a valid email"
+- assertNotVisible: "Estimated range"

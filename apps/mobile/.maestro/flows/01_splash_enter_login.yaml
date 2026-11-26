@@ -1,0 +1,11 @@
+appId: com.evcommand.app
+name: Splash, carro deslizante e chegada ao Login
+---
+- runFlow: ../subflows/to_login.yaml
+- assertVisible: "Welcome Back"
+- assertVisible: "Log in to access your vehicle, charging stations and more."
+- assertVisible: "Log In"
+- assertVisible: "Continue with Google"
+- assertVisible: "Forgot your password?"
+# Home protegida: sem sessão ela não existe
+- assertNotVisible: "Estimated range"

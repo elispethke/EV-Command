@@ -1,0 +1,11 @@
+appId: com.evcommand.app
+---
+- tapOn: "Profile"
+- tapOn: "Log Out"
+# o botão destrutivo do Alert nativo tem o texto "Log out" (minúsculo)
+- tapOn:
+    text: "Log out"
+    index: 1
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000

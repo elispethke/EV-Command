@@ -1,0 +1,20 @@
+appId: com.evcommand.app
+---
+# (o 1º fluxo da suíte espera o Metro empacotar o JS a frio, por isso o timeout longo)
+# Leva o app a um estado conhecido: tela de Login, sem sessão, qualquer que seja o ponto de partida.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Enter|Estimated range"
+    timeout: 120000
+- runFlow:
+    when:
+      visible: "Estimated range"
+    file: logout.yaml
+- runFlow:
+    when:
+      visible: "Enter"
+    file: slide_enter.yaml
+- extendedWaitUntil:
+    visible: "Welcome Back"
+    timeout: 15000

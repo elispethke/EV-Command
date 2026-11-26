@@ -3,6 +3,7 @@ import {
   signInWithCredential, signInWithEmailAndPassword, signOut as fbSignOut, updateProfile,
 } from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { useSettingsStore } from '../../store/settingsStore';
 import { upsertUserProfile } from './firestore';
 
 export type AuthUser = User;
@@ -18,6 +19,8 @@ export const onAuthChanged = (cb: (u: AuthUser | null) => void) => onAuthStateCh
 export async function signUpWithEmail(fullName: string, email: string, password: string) {
   const cred = await createUserWithEmailAndPassword(getAuth(), email.trim(), password);
   await updateProfile(cred.user, { displayName: fullName.trim() });
+  // updateProfile não dispara onAuthStateChanged: sem isto a Home mostraria o nome antigo ("Driver").
+  useSettingsStore.getState().setUser({ name: fullName.trim(), email: email.trim() });
   await upsertUserProfile(cred.user, { fullName: fullName.trim(), provider: 'password' });
   return cred.user;
 }
@@ -29,15 +32,30 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function signInWithGoogle() {
   ensureGoogle();
-  const res = await GoogleSignin.signIn();
-  const idToken = res.data?.idToken;
-  if (!idToken) throw Object.assign(new Error('cancelled'), { code: 'google/cancelled' });
+  let res;
+  try {
+    res = await GoogleSignin.signIn();
+  } catch (e) {
+    // Erros nativos do Google (ex.: IN_PROGRESS, DEVELOPER_ERROR) viram códigos google/* legíveis.
+    const code = (e as { code?: string }).code ?? 'unknown';
+    if (__DEV__) console.warn('GOOGLE_SIGNIN_ERROR', code, String(e));
+    throw Object.assign(new Error(String(e)), { code: code === 'SIGN_IN_CANCELLED' || code === '-5' ? 'google/cancelled' : `google/${code}` });
+  }
+  const idToken = res.type === 'success' ? res.data.idToken : null;
+  if (!idToken) throw Object.assign(new Error('cancelled'), { code: res.type === 'cancelled' ? 'google/cancelled' : 'google/no-id-token' });
   const cred = await signInWithCredential(getAuth(), GoogleAuthProvider.credential(idToken));
   await upsertUserProfile(cred.user, { fullName: cred.user.displayName ?? '', provider: 'google.com' });
   return cred.user;
 }
 
-export const sendResetEmail = (email: string) => sendPasswordResetEmail(getAuth(), email.trim());
+// Não revela se o e-mail existe: "usuário não encontrado" é tratado como sucesso (evita enumeração de contas).
+export async function sendResetEmail(email: string) {
+  try {
+    await sendPasswordResetEmail(getAuth(), email.trim());
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'auth/user-not-found') throw e;
+  }
+}
 
 export async function signOut() {
   try { await GoogleSignin.signOut(); } catch { /* sem sessão Google */ }
@@ -58,6 +76,8 @@ export function authErrorMessage(e: unknown): string {
     case 'auth/network-request-failed': return 'No connection. Check your internet.';
     case 'auth/operation-not-allowed': return 'This sign-in method is not enabled.';
     case 'google/cancelled': return 'Sign-in was cancelled.';
-    default: return 'Something went wrong. Please try again.';
+    case 'auth/account-exists-with-different-credential': return 'An account already exists with this email using another sign-in method.';
+    case 'google/no-id-token': return 'Google did not return a valid token. Try again.';
+    default: return code ? `Something went wrong (${code}). Please try again.` : 'Something went wrong. Please try again.';
   }
 }

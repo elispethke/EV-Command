@@ -6,6 +6,9 @@ import { Eye, EyeOff, Lock, LucideIcon, Mail, User } from 'lucide-react-native';
 import { AppText } from '../../../components/AppText';
 import { colors, iconSize, radius, sizes, spacing } from '../../../theme';
 
+// Nos testes E2E o iOS não pode abrir 'Usar Senha Forte' / autopreenchimento por cima do teclado.
+const E2E = process.env.EV_EMULATOR === '1';
+
 const ICONS: Record<'user' | 'mail' | 'lock', LucideIcon> = { user: User, mail: Mail, lock: Lock };
 
 interface AuthFieldProps<T extends FieldValues> extends Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur'> {
@@ -27,7 +30,7 @@ export function AuthField<T extends FieldValues>({ control, name, label, icon, e
       <Animated.View style={[styles.box, boxStyle, !!error && styles.invalid]}>
         <Icon size={iconSize.md} color={colors.textSecondary} />
         <Controller control={control} name={name} render={({ field }) => (
-          <TextInput {...input} value={field.value as string} onChangeText={field.onChange}
+          <TextInput {...input} textContentType={E2E ? 'oneTimeCode' : input.textContentType} autoComplete={E2E ? 'off' : input.autoComplete} value={field.value as string} onChangeText={field.onChange}
             onBlur={() => { field.onBlur(); focus.value = withTiming(0, { duration: 180 }); }} onFocus={() => { focus.value = withTiming(1, { duration: 180 }); }}
             placeholder={label} placeholderTextColor={colors.textSecondary} accessibilityLabel={label} secureTextEntry={hidden} style={styles.input} />
         )} />

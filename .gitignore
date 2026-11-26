@@ -11,3 +11,4 @@ google-services.json
 !.env.example
 .firebase/
 firebase-debug.log
+.maestro/report.xml

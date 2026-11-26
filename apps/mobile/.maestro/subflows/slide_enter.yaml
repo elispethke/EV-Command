@@ -1,0 +1,10 @@
+appId: com.evcommand.app
+---
+# Splash: o "carro" é a alça do botão. Arrasta devagar até o fim do trilho (o gesto roda na UI thread).
+- extendedWaitUntil:
+    visible: "Enter"
+    timeout: 30000
+- swipe:
+    start: 22%, 89%
+    end: 88%, 89%
+    duration: 1200

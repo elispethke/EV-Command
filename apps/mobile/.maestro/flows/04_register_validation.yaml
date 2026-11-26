@@ -1,0 +1,29 @@
+appId: com.evcommand.app
+name: Cadastro - e-mail inválido, senha curta, senhas diferentes e termos
+---
+- runFlow: ../subflows/to_login.yaml
+- tapOn: "Sign Up"
+- extendedWaitUntil:
+    visible: "Create Account"
+- tapOn: "Full Name"
+- inputText: "E2E Driver"
+- pressKey: Enter
+- tapOn: "Email"
+- inputText: "email-invalido"
+- pressKey: Enter
+- tapOn: "Password"
+- inputText: "curta"
+- pressKey: Enter
+- tapOn: "Confirm Password"
+- inputText: "diferente"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "Create Account"
+- tapOn:
+    text: "Create Account"
+    index: 1
+- assertVisible: "Enter a valid email"
+- assertVisible: "Use at least 8 characters"
+- assertVisible: "Passwords do not match"
+- assertVisible: "You must accept the terms"
+- assertNotVisible: "Estimated range"

@@ -17,6 +17,8 @@ jest.mock('../src/services/firebase/auth', () => ({
   authErrorMessage: jest.fn((e: { code?: string }) => (e?.code === 'auth/invalid-credential' ? 'Incorrect email or password.' : 'Something went wrong. Please try again.')),
 }));
 
+jest.mock('../src/services/firebase/emulator', () => ({ connectEmulatorsIfEnabled: jest.fn() }));
+
 const fb = fbAuth as jest.Mocked<typeof fbAuth>;
 const fakeUser = { uid: 'u1', displayName: 'Elis Demo', email: 'elis@example.com' } as unknown as fbAuth.AuthUser;
 
