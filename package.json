@@ -1,0 +1,11 @@
+{
+  "name": "ev-command",
+  "private": true,
+  "packageManager": "pnpm@10.18.3",
+  "scripts": {
+    "mobile": "pnpm --filter EvCommand",
+    "typecheck": "pnpm --filter EvCommand exec tsc --noEmit",
+    "lint": "pnpm --filter EvCommand lint",
+    "test": "pnpm --filter EvCommand test"
+  }
+}
