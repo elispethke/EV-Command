@@ -1,0 +1,148 @@
+<div align="center">
+
+# ⚡ EV Command
+
+**A premium mobile companion for electric-vehicle owners.**
+Find charging stations on a live map, watch a charge session in real time, plan a route and track your energy usage.
+
+![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black)
+![Tests](https://img.shields.io/badge/unit_tests-33_passing-2EA44F)
+![E2E](https://img.shields.io/badge/E2E-Maestro-6E5CFF)
+
+<img src="docs/screenshots/overview.jpg" alt="EV Command screens: splash, home, charging session, stations map and analytics" width="100%">
+
+</div>
+
+---
+
+## Highlights
+
+- **Cinematic onboarding.** A photo-based splash with motion and a *slide-to-enter* control where the car itself is the slider handle.
+- **Real authentication.** Email/password and Google Sign-In on Firebase Auth, with a Firestore user profile and route gating, so there is no flash of the wrong screen while the session is being verified.
+- **Charging session that feels alive.** Energy ring, waves, particles and beam run on the UI thread with Reanimated and SVG, driven by one shared progress value. Power tapering and remaining-time estimates come from pure, tested functions, and reduced motion is respected.
+- **Real maps and a real route.** Stations on Apple Maps (`react-native-maps`) with animated markers, and a Porto → Lisbon route drawn from real OSRM geometry.
+- **Reactive analytics.** Catmull-Rom area charts that morph between period (week / month / year) and metric (efficiency / energy / cost), with touch scrubbing.
+- **Complete profile area.** Edit profile, vehicle, notifications, preferences, security and help, with forms built on React Hook Form + Zod.
+- **Tested.** Unit and component tests with Jest, plus end-to-end flows with Maestro running against the **Firebase Emulator Suite**, never against the production project.
+
+## Screens
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/splash.jpg" width="190"><br><sub><b>Splash</b></sub></td>
+    <td align="center"><img src="docs/screenshots/login.jpg" width="190"><br><sub><b>Login</b></sub></td>
+    <td align="center"><img src="docs/screenshots/register.jpg" width="190"><br><sub><b>Create account</b></sub></td>
+    <td align="center"><img src="docs/screenshots/home.jpg" width="190"><br><sub><b>Home</b></sub></td>
+    <td align="center"><img src="docs/screenshots/charging.jpg" width="190"><br><sub><b>Charging session</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/stations.jpg" width="190"><br><sub><b>Stations</b></sub></td>
+    <td align="center"><img src="docs/screenshots/route.jpg" width="190"><br><sub><b>Route planner</b></sub></td>
+    <td align="center"><img src="docs/screenshots/analytics.jpg" width="190"><br><sub><b>Analytics</b></sub></td>
+    <td align="center"><img src="docs/screenshots/profile.jpg" width="190"><br><sub><b>Profile</b></sub></td>
+    <td></td>
+  </tr>
+</table>
+
+> Vehicle, station and consumption data are **simulated** (see `apps/mobile/src/data`). Authentication and the user profile are real Firebase services.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| App | React Native 0.88 (CLI, not Expo), React 19, TypeScript |
+| Navigation | React Navigation 7 (native stack + bottom tabs) |
+| State | Zustand |
+| Forms and validation | React Hook Form + Zod |
+| Animation and graphics | Reanimated 4, Gesture Handler, `react-native-svg` |
+| Maps | `react-native-maps` |
+| Backend | Firebase Auth (email/password + Google) and Cloud Firestore, via React Native Firebase |
+| Quality | Jest + React Native Testing Library, ESLint, Prettier, `tsc --noEmit` |
+| E2E | Maestro against the Firebase Emulator Suite |
+| Tooling | pnpm workspaces monorepo |
+
+## Architecture
+
+```
+ev-command/
+├── apps/mobile/
+│   ├── src/
+│   │   ├── components/        # design-system primitives and charts (Button, Card, AreaChart, charging/…)
+│   │   ├── features/auth/     # auth screens, form schemas, session bootstrap and store
+│   │   ├── screens/           # Dashboard, Stations, Route, Analytics, Profile, Charging session
+│   │   ├── navigation/        # Root → Auth / Main navigators, custom tab bar
+│   │   ├── services/firebase/ # auth, Firestore and emulator wiring
+│   │   ├── store/             # Zustand stores (charging, settings)
+│   │   ├── utils/             # pure logic: charging rules, geo helpers
+│   │   ├── theme/             # colors, spacing and typography tokens
+│   │   └── data/              # simulated data and route geometry
+│   ├── __tests__/             # Jest suites
+│   └── .maestro/              # E2E flows, subflows and helper scripts
+├── firestore.rules            # least-privilege security rules
+├── firebase.json              # emulator configuration
+└── docs/                      # setup guide and screenshots
+```
+
+Design decisions worth calling out:
+
+- **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` with no React dependency.
+- **One source of truth for the look.** All colors, spacing and type sizes come from `theme/`, and screens are composed from shared components.
+- **Session-gated navigation.** `RootNavigator` renders the Auth or Main stack only after the session state is known.
+- **Secure by default.** Firestore rules let each user read and write only their own profile, validate the document shape on create, forbid deletes, and deny everything else.
+
+## Getting started
+
+### Prerequisites
+
+Node 20+, pnpm 10, Xcode with an iOS simulator, CocoaPods, and Java 17+ (for the Firebase emulators). A step-by-step walkthrough lives in [`docs/GUIA-FUNDACAO.md`](docs/GUIA-FUNDACAO.md) (in Portuguese).
+
+### Install and run
+
+```bash
+pnpm install
+cd apps/mobile/ios && pod install && cd ../../..
+
+pnpm mobile ios          # build and launch on the iOS simulator
+```
+
+### Firebase configuration
+
+No Firebase keys or config files are committed. `GoogleService-Info.plist`, `google-services.json` and `.env*` are git-ignored.
+
+To run against your own Firebase project:
+
+1. Create a Firebase project and register an iOS app with bundle id `com.evcommand.app`.
+2. Enable **Authentication** (email/password and Google) and **Firestore**.
+3. Download `GoogleService-Info.plist` into `apps/mobile/ios/EvCommand/` and add it to the Xcode target.
+4. Update `.firebaserc` with your project id and deploy the rules: `npx firebase-tools deploy --only firestore:rules`.
+
+To run **without any real backend**, use the emulators:
+
+```bash
+npx -y firebase-tools@14 emulators:start --only auth,firestore --project ev-command-app
+EV_EMULATOR=1 pnpm mobile exec react-native start --reset-cache
+```
+
+## Quality
+
+```bash
+pnpm typecheck   # TypeScript, no emit
+pnpm lint        # ESLint
+pnpm test        # 33 unit and component tests
+pnpm mobile e2e  # Maestro flows against the emulators (needs a booted simulator)
+```
+
+The E2E suite covers the splash and slide-to-enter, login validation and wrong credentials, registration validation, the full register → home → session persistence → logout → login journey (including a check of the stored Firestore profile), and password reset.
+
+## Roadmap
+
+- [ ] Replace simulated station and vehicle data with a real charging-network API
+- [ ] Android build with Firebase config
+- [ ] Push notifications for charge completion
+- [ ] CI pipeline running typecheck, lint and unit tests on every push
+
+## Author
+
+**Elis Pethke**, [@elispethke](https://github.com/elispethke)

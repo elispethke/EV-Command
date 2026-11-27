@@ -11,4 +11,9 @@ google-services.json
 !.env.example
 .firebase/
 firebase-debug.log
-.maestro/report.xml
+**/.maestro/report.xml
+
+# Ferramentas locais de IDE/agente e material de design fora do escopo do repositório
+.claude/
+ev-command-mvp.html
+screens.webp
