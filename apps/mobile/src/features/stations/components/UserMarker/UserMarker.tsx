@@ -1,6 +1,14 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { Marker } from 'react-native-maps';
 import { UserMarkerProps } from './UserMarker.types';
 import { styles } from './UserMarker.styles';

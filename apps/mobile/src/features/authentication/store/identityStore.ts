@@ -8,7 +8,7 @@ interface IdentityState {
   setIdentity: (patch: Partial<UserIdentity>) => void;
 }
 
-export const useIdentityStore = create<IdentityState>((set) => ({
+export const useIdentityStore = create<IdentityState>(set => ({
   identity: { name: 'Driver', email: '' },
-  setIdentity: (patch) => set((s) => ({ identity: { ...s.identity, ...patch } })),
+  setIdentity: patch => set(s => ({ identity: { ...s.identity, ...patch } })),
 }));

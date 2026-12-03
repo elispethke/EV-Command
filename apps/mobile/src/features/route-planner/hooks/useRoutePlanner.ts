@@ -14,11 +14,20 @@ export function useRoutePlanner() {
   const count = useRouteReveal(routePath.length, runKey);
 
   const fit = useCallback(() => {
-    mapRef.current?.fitToCoordinates(routePath, { edgePadding: { top: insets.top + 150, bottom: 330, left: 40, right: 40 }, animated: true });
+    mapRef.current?.fitToCoordinates(routePath, {
+      edgePadding: { top: insets.top + 150, bottom: 330, left: 40, right: 40 },
+      animated: true,
+    });
   }, [insets.top]);
 
-  const swap = () => { setSwapped((v) => !v); setRunKey((k) => k + 1); };
-  const plan = () => { fit(); setRunKey((k) => k + 1); };
+  const swap = () => {
+    setSwapped(v => !v);
+    setRunKey(k => k + 1);
+  };
+  const plan = () => {
+    fit();
+    setRunKey(k => k + 1);
+  };
 
   return {
     goBack,

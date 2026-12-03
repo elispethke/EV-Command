@@ -1,5 +1,13 @@
 import React, { useEffect } from 'react';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Polygon, RadialGradient, Stop } from 'react-native-svg';
 import { colors } from '@/shared/theme';
 import { EnergyParticles } from '@/features/charging/components/EnergyParticles';
@@ -49,9 +57,26 @@ export function EnergyBeam({ width, height, active }: EnergyBeamProps) {
           </RadialGradient>
         </Defs>
         <Ellipse cx={mid} cy={2} rx={width * 0.2} ry={9} fill="url(#beamHalo)" />
-        <Polygon points={`${mid - width * 0.16},0 ${mid + width * 0.16},0 ${mid + width * 0.3},${height} ${mid - width * 0.3},${height}`} fill="url(#beamBody)" />
-        <Polygon points={`${mid - width * 0.05},0 ${mid + width * 0.05},0 ${mid + width * 0.12},${height} ${mid - width * 0.12},${height}`} fill="url(#beamCore)" />
-        <EnergyParticles count={8} x0={mid - width * 0.2} x1={mid + width * 0.2} yBottom={height} yTop={0} seed={7} color={colors.textPrimary} active={active} minSize={0.8} maxSize={1.8} />
+        <Polygon
+          points={`${mid - width * 0.16},0 ${mid + width * 0.16},0 ${mid + width * 0.3},${height} ${mid - width * 0.3},${height}`}
+          fill="url(#beamBody)"
+        />
+        <Polygon
+          points={`${mid - width * 0.05},0 ${mid + width * 0.05},0 ${mid + width * 0.12},${height} ${mid - width * 0.12},${height}`}
+          fill="url(#beamCore)"
+        />
+        <EnergyParticles
+          count={8}
+          x0={mid - width * 0.2}
+          x1={mid + width * 0.2}
+          yBottom={height}
+          yTop={0}
+          seed={7}
+          color={colors.textPrimary}
+          active={active}
+          minSize={0.8}
+          maxSize={1.8}
+        />
       </Svg>
     </Animated.View>
   );

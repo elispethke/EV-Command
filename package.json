@@ -6,6 +6,10 @@
     "mobile": "pnpm --filter EvCommand",
     "typecheck": "pnpm --filter EvCommand exec tsc --noEmit",
     "lint": "pnpm --filter EvCommand lint",
-    "test": "pnpm --filter EvCommand test"
+    "test": "pnpm --filter EvCommand test",
+    "prepare": "git config core.hooksPath .githooks",
+    "format": "pnpm --filter EvCommand format",
+    "format:check": "pnpm --filter EvCommand format:check",
+    "test:coverage": "pnpm --filter EvCommand test:coverage"
   }
 }

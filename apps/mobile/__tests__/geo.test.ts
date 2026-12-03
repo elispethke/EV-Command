@@ -10,7 +10,11 @@ describe('geo', () => {
     expect(haversineKm({ latitude: 1, longitude: 2 }, { latitude: 1, longitude: 2 })).toBe(0);
   });
   it('nearestIndex encontra o ponto mais próximo', () => {
-    const pts = [{ latitude: 0, longitude: 0 }, { latitude: 10, longitude: 10 }, { latitude: 20, longitude: 20 }];
+    const pts = [
+      { latitude: 0, longitude: 0 },
+      { latitude: 10, longitude: 10 },
+      { latitude: 20, longitude: 20 },
+    ];
     expect(nearestIndex(pts, { latitude: 11, longitude: 9 })).toBe(1);
   });
 });

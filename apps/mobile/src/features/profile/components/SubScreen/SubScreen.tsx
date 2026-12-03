@@ -12,7 +12,9 @@ export function SubScreen({ title, children }: SubScreenProps) {
   return (
     <SafeAreaView style={screenStyles.safe} edges={['top']}>
       <ScreenHeader title={title} onBack={goBack} align="center" />
-      <ScrollView contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+      <ScrollView contentContainerStyle={screenStyles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }

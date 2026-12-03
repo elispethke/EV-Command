@@ -10,9 +10,20 @@ export function ToggleRow({ label, hint, value, onChange, last }: ToggleRowProps
     <View style={[styles.row, !last && styles.divider]}>
       <View style={styles.text}>
         <AppText variant="body">{label}</AppText>
-        {hint ? <AppText variant="caption" color="textSecondary">{hint}</AppText> : null}
+        {hint ? (
+          <AppText variant="caption" color="textSecondary">
+            {hint}
+          </AppText>
+        ) : null}
       </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.energy, false: colors.border }} thumbColor={colors.textPrimary} ios_backgroundColor={colors.border} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={label}
+        trackColor={{ true: colors.energy, false: colors.border }}
+        thumbColor={colors.textPrimary}
+        ios_backgroundColor={colors.border}
+      />
     </View>
   );
 }

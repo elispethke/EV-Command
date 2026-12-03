@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Exige Conventional Commits: tipo(escopo opcional): descrição.
+msg_file="$1"
+first_line="$(head -n1 "$msg_file")"
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+'
+if [[ "$first_line" =~ ^Merge ]] || [[ "$first_line" =~ $pattern ]]; then exit 0; fi
+echo "Mensagem de commit inválida: \"$first_line\""
+echo "Use Conventional Commits, por exemplo: feat(stations): add power filter"
+exit 1

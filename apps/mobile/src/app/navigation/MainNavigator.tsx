@@ -5,7 +5,15 @@ import { TabParamList } from '@/shared/types';
 import { AnalyticsScreen } from '@/features/analytics';
 import { ChargingSessionScreen } from '@/features/charging';
 import { HomeScreen } from '@/features/home';
-import { EditProfileScreen, HelpScreen, MyVehicleScreen, NotificationsScreen, PreferencesScreen, ProfileScreen, SecurityScreen } from '@/features/profile';
+import {
+  EditProfileScreen,
+  HelpScreen,
+  MyVehicleScreen,
+  NotificationsScreen,
+  PreferencesScreen,
+  ProfileScreen,
+  SecurityScreen,
+} from '@/features/profile';
 import { RoutePlannerScreen } from '@/features/route-planner';
 import { StationsScreen } from '@/features/stations';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -20,7 +28,11 @@ export function MainNavigator() {
     <>
       {/* backBehavior="history": o histórico é deduplicado (não é uma pilha completa).
           Por isso a volta passa por useGoBack, que tem fallback para Home. */}
-      <Tab.Navigator backBehavior="history" tabBar={renderTabBar} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
+      <Tab.Navigator
+        backBehavior="history"
+        tabBar={renderTabBar}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+      >
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen name="Stations" component={StationsScreen} />
         <Tab.Screen name="Route" component={RoutePlannerScreen} />

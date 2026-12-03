@@ -19,7 +19,14 @@ export function StationMarker({ coordinate, available, selected, onPress, label 
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const tint = available ? colors.energy : colors.warning;
   return (
-    <Marker coordinate={coordinate} onPress={onPress} tracksViewChanges={track} anchor={{ x: 0.5, y: 0.5 }} accessibilityLabel={label} zIndex={selected ? 10 : 1}>
+    <Marker
+      coordinate={coordinate}
+      onPress={onPress}
+      tracksViewChanges={track}
+      anchor={{ x: 0.5, y: 0.5 }}
+      accessibilityLabel={label}
+      zIndex={selected ? 10 : 1}
+    >
       <Animated.View style={[styles.pin, { borderColor: tint, backgroundColor: selected ? tint : colors.background }, style]}>
         <Zap size={14} color={selected ? colors.background : tint} fill={selected ? colors.background : tint} />
       </Animated.View>

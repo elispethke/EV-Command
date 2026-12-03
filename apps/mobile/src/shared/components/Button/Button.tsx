@@ -20,7 +20,8 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
         isPrimary ? styles.primary : styles.secondary,
         pressed && styles.pressed,
         inactive && styles.inactive,
-      ]}>
+      ]}
+    >
       {loading ? (
         <ActivityIndicator color={colors.textPrimary} />
       ) : (

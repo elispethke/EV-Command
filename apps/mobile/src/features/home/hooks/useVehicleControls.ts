@@ -9,9 +9,9 @@ export function useVehicleControls() {
   const [defrost, setDefrost] = useState(false);
   const [climateOn, setClimateOn] = useState(false);
 
-  const toggleLock = useCallback(() => setLocked((v) => !v), []);
-  const toggleDefrost = useCallback(() => setDefrost((v) => !v), []);
-  const toggleClimate = useCallback(() => setClimateOn((v) => !v), []);
+  const toggleLock = useCallback(() => setLocked(v => !v), []);
+  const toggleDefrost = useCallback(() => setDefrost(v => !v), []);
+  const toggleClimate = useCallback(() => setClimateOn(v => !v), []);
   const goCharging = useCallback(() => navigation.navigate('ChargingSession'), [navigation]);
   const goAnalytics = useCallback(() => navigation.navigate('Analytics'), [navigation]);
 

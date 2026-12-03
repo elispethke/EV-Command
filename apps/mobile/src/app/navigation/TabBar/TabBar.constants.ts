@@ -2,9 +2,9 @@ import { ChartColumn, House, MapPin, Route as RouteIcon, User } from 'lucide-rea
 import { TabMeta, TabRouteName } from './TabBar.types';
 
 export const TABS: Record<TabRouteName, TabMeta> = {
-  Home: { label: 'Home', Icon: House },
-  Stations: { label: 'Stations', Icon: MapPin },
-  Route: { label: 'Route', Icon: RouteIcon },
-  Analytics: { label: 'Analytics', Icon: ChartColumn },
-  Profile: { label: 'Profile', Icon: User },
+  Home: { labelKey: 'tabs.home', Icon: House },
+  Stations: { labelKey: 'tabs.stations', Icon: MapPin },
+  Route: { labelKey: 'tabs.route', Icon: RouteIcon },
+  Analytics: { labelKey: 'tabs.analytics', Icon: ChartColumn },
+  Profile: { labelKey: 'tabs.profile', Icon: User },
 };

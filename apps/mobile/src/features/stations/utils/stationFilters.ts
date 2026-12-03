@@ -3,7 +3,8 @@ import { userLocation } from '@/features/stations/data/stations';
 import { AVG_CITY_KMH } from '@/features/stations/constants/stations';
 import { PowerFilter, Station, StationWithDistance } from '@/features/stations/types/stations.types';
 
-export const matchesFilter = (s: Station, f: PowerFilter) => f === 'all' || (f === 'fast' ? s.powerKw >= 150 : s.powerKw >= 50 && s.powerKw < 150);
+export const matchesFilter = (s: Station, f: PowerFilter) =>
+  f === 'all' || (f === 'fast' ? s.powerKw >= 150 : s.powerKw >= 50 && s.powerKw < 150);
 
 // Distância/ETA derivados das coordenadas (haversine), não números fixos.
 export const withDistance = (s: Station): StationWithDistance => {

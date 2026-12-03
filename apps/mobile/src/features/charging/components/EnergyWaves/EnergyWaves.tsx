@@ -51,7 +51,7 @@ function WaveLayer({ cx, cy, radius, level, active, fill, amp, wavelength, durat
 export function EnergyWaves(props: EnergyWavesProps) {
   return (
     <>
-      {LAYERS.map((layer) => (
+      {LAYERS.map(layer => (
         <WaveLayer key={layer.duration} {...props} {...layer} />
       ))}
     </>

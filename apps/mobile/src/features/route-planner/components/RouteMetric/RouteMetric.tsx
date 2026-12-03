@@ -8,7 +8,9 @@ export function RouteMetric({ value, label }: RouteMetricProps) {
   return (
     <View style={styles.metric}>
       <AppText style={styles.value}>{value}</AppText>
-      <AppText variant="caption" color="textSecondary" style={styles.label}>{label}</AppText>
+      <AppText variant="caption" color="textSecondary" style={styles.label}>
+        {label}
+      </AppText>
     </View>
   );
 }

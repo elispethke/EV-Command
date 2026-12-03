@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import App from '@/app/App';
 import { useAuthStore } from '@/features/authentication/store/authStore';
 import * as fbAuth from '@/features/authentication/services/authService';
+import { queryClient } from '@/services/api';
 import { AuthUser } from '@/features/authentication/types/auth.types';
 
 // O módulo do Firebase é substituído: os testes cobrem NOSSA lógica (fluxo, validação, rotas),
@@ -15,7 +16,9 @@ jest.mock('@/features/authentication/services/authService', () => ({
   signInWithGoogle: jest.fn(),
   sendResetEmail: jest.fn(),
   signOut: jest.fn(),
-  authErrorMessage: jest.fn((e: { code?: string }) => (e?.code === 'auth/invalid-credential' ? 'Incorrect email or password.' : 'Something went wrong. Please try again.')),
+  authErrorMessage: jest.fn((e: { code?: string }) =>
+    e?.code === 'auth/invalid-credential' ? 'Incorrect email or password.' : 'Something went wrong. Please try again.',
+  ),
 }));
 
 jest.mock('@/services/firebase/emulator', () => ({ connectEmulatorsIfEnabled: jest.fn() }));
@@ -25,21 +28,35 @@ const fakeUser = { uid: 'u1', displayName: 'Elis Demo', email: 'elis@example.com
 
 let emitAuth: (u: AuthUser | null) => void = () => {};
 function mockAuthListener(initial: AuthUser | null) {
-  fb.onAuthChanged.mockImplementation((cb) => { emitAuth = cb; cb(initial); return () => {}; });
+  fb.onAuthChanged.mockImplementation(cb => {
+    emitAuth = cb;
+    cb(initial);
+    return () => {};
+  });
 }
 const resetStore = (patch: Partial<ReturnType<typeof useAuthStore.getState>> = {}) =>
   useAuthStore.setState({ user: null, initializing: true, introDone: false, ...patch });
 
-const slideEnter = async () => fireEvent(screen.getByLabelText('Enter'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+const slideEnter = async () =>
+  fireEvent(screen.getByLabelText('Enter'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
 
-beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); resetStore(); });
-afterEach(() => { jest.useRealTimers(); });
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  queryClient.clear();
+  resetStore();
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 describe('fluxo de entrada e proteção de rotas', () => {
   it('sem sessão: Splash → Enter → Login, e a Home não existe', async () => {
     mockAuthListener(null);
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     expect(screen.getByText('Welcome Back')).toBeTruthy();
     expect(screen.queryByText('Estimated range')).toBeNull();
@@ -49,16 +66,23 @@ describe('fluxo de entrada e proteção de rotas', () => {
     mockAuthListener(fakeUser);
     await render(<App />);
     expect(screen.queryByText('Estimated range')).toBeNull(); // enquanto a Splash roda, nada é decidido
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     expect(screen.getByText('Estimated range')).toBeTruthy();
     expect(screen.queryByText('Welcome Back')).toBeNull();
   });
 
   it('login válido chama o Firebase e libera a Home', async () => {
     mockAuthListener(null);
-    fb.signInWithEmail.mockImplementation(async () => { emitAuth(fakeUser); return fakeUser; });
+    fb.signInWithEmail.mockImplementation(async () => {
+      emitAuth(fakeUser);
+      return fakeUser;
+    });
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'elis@example.com');
     await fireEvent.changeText(screen.getByLabelText('Password'), 'secret123');
@@ -71,7 +95,9 @@ describe('fluxo de entrada e proteção de rotas', () => {
     mockAuthListener(null);
     fb.signInWithEmail.mockRejectedValue({ code: 'auth/invalid-credential' });
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.changeText(screen.getByLabelText('Email'), 'elis@example.com');
     await fireEvent.changeText(screen.getByLabelText('Password'), 'errada');
@@ -83,7 +109,9 @@ describe('fluxo de entrada e proteção de rotas', () => {
   it('login com campos vazios valida antes de chamar o Firebase', async () => {
     mockAuthListener(null);
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.press(screen.getByTestId('login-submit'));
     await waitFor(() => expect(screen.getByText('Email is required')).toBeTruthy());
@@ -93,7 +121,9 @@ describe('fluxo de entrada e proteção de rotas', () => {
   it('cadastro: e-mail inválido e senhas diferentes não chegam ao Firebase', async () => {
     mockAuthListener(null);
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.press(screen.getByLabelText('Sign Up'));
     await fireEvent.changeText(screen.getByLabelText('Full Name'), 'Elis');
@@ -108,9 +138,14 @@ describe('fluxo de entrada e proteção de rotas', () => {
 
   it('cadastro válido cria a conta e entra na Home', async () => {
     mockAuthListener(null);
-    fb.signUpWithEmail.mockImplementation(async () => { emitAuth(fakeUser); return fakeUser; });
+    fb.signUpWithEmail.mockImplementation(async () => {
+      emitAuth(fakeUser);
+      return fakeUser;
+    });
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.press(screen.getByLabelText('Sign Up'));
     await fireEvent.changeText(screen.getByLabelText('Full Name'), 'Elis Demo');
@@ -127,7 +162,9 @@ describe('fluxo de entrada e proteção de rotas', () => {
     mockAuthListener(null);
     fb.sendResetEmail.mockResolvedValue(undefined);
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.press(screen.getByText('Forgot your password?'));
     await fireEvent.changeText(screen.getByLabelText('Email'), 'elis@example.com');
@@ -138,9 +175,14 @@ describe('fluxo de entrada e proteção de rotas', () => {
 
   it('login com Google chama o provedor Google', async () => {
     mockAuthListener(null);
-    fb.signInWithGoogle.mockImplementation(async () => { emitAuth(fakeUser); return fakeUser; });
+    fb.signInWithGoogle.mockImplementation(async () => {
+      emitAuth(fakeUser);
+      return fakeUser;
+    });
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await slideEnter();
     await fireEvent.press(screen.getByLabelText('Continue with Google'));
     await waitFor(() => expect(screen.getByText('Estimated range')).toBeTruthy());
@@ -149,11 +191,15 @@ describe('fluxo de entrada e proteção de rotas', () => {
 
   it('logout volta ao Login e remove a Home', async () => {
     mockAuthListener(fakeUser);
-    fb.signOut.mockImplementation(async () => { emitAuth(null); });
+    fb.signOut.mockImplementation(async () => {
+      emitAuth(null);
+    });
     await render(<App />);
-    await act(async () => { jest.advanceTimersByTime(2500); });
+    await act(async () => {
+      jest.advanceTimersByTime(2500);
+    });
     await fireEvent.press(screen.getByTestId('tab-Profile'));
-    const spy = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, b) => b?.find((x) => x.style === 'destructive')?.onPress?.());
+    const spy = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, b) => b?.find(x => x.style === 'destructive')?.onPress?.());
     await fireEvent.press(screen.getByText('Log Out'));
     await waitFor(() => expect(screen.getByText('Welcome Back')).toBeTruthy());
     expect(fb.signOut).toHaveBeenCalled();
@@ -164,13 +210,16 @@ describe('fluxo de entrada e proteção de rotas', () => {
 
 describe('navegação principal (autenticado)', () => {
   beforeEach(() => resetStore({ user: fakeUser, initializing: false, introDone: true }));
-  const open = async () => { mockAuthListener(fakeUser); await render(<App />); };
+  const open = async () => {
+    mockAuthListener(fakeUser);
+    await render(<App />);
+  };
 
   it('mostra o Dashboard e troca de aba', async () => {
     await open();
     expect(screen.getByText('Estimated range')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('tab-Analytics'));
-    expect(screen.getByText('Efficiency comparison')).toBeTruthy();
+    expect(await screen.findByText('Efficiency comparison')).toBeTruthy();
   });
 
   it('abre a sessão de recarga pelo atalho Charge e volta', async () => {
@@ -184,7 +233,7 @@ describe('navegação principal (autenticado)', () => {
   it('filtra estações por potência', async () => {
     await open();
     await fireEvent.press(screen.getByTestId('tab-Stations'));
-    expect(screen.getByText('Campo Grande Green')).toBeTruthy();
+    expect(await screen.findByText('Campo Grande Green')).toBeTruthy();
     await fireEvent.press(screen.getByText('Fast ≥ 150 kW'));
     expect(screen.queryByText('Campo Grande Green')).toBeNull();
     expect(screen.getByText('Saldanha Fast Hub')).toBeTruthy();
@@ -193,9 +242,9 @@ describe('navegação principal (autenticado)', () => {
   it('Analytics muda o conteúdo ao trocar o período', async () => {
     await open();
     await fireEvent.press(screen.getByTestId('tab-Analytics'));
-    expect(screen.getAllByText(/vs\. last month/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/vs\. last month/)).length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByText('Year'));
-    expect(screen.getAllByText(/vs\. last year/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/vs\. last year/)).length).toBeGreaterThan(0);
   });
 
   it('Profile abre telas internas', async () => {

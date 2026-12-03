@@ -8,12 +8,17 @@ import { useAuthSubmit } from './useAuthSubmit';
 
 export function useRegister() {
   const navigation = useNavigation<AuthStackNavigation>();
-  const { control, handleSubmit, formState: { errors } } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema), defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', acceptTerms: false },
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', acceptTerms: false },
   });
   const { status, googleBusy, formError, runWithEmail, runWithGoogle } = useAuthSubmit();
 
-  const submit = handleSubmit((d) => runWithEmail(() => signUpWithEmail(d.fullName, d.email, d.password)));
+  const submit = handleSubmit(d => runWithEmail(() => signUpWithEmail(d.fullName, d.email, d.password)));
   const signInGoogle = () => runWithGoogle(() => signInWithGoogle());
 
   return {

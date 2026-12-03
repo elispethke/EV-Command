@@ -1,15 +1,25 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedProps,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, G } from 'react-native-svg';
 import { Zap } from 'lucide-react-native';
+import { useTranslation } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { AppText } from '@/shared/components/AppText';
 import { AnimatedPercent } from '@/shared/components/AnimatedPercent';
 import { EnergyBeam } from '@/features/charging/components/EnergyBeam';
 import { EnergyParticles } from '@/features/charging/components/EnergyParticles';
 import { EnergyWaves } from '@/features/charging/components/EnergyWaves';
-import { CENTER, CIRCUMFERENCE, INNER, LABELS, RADIUS, RING, STROKE, WIDTH } from './ChargingVisual.constants';
+import { CENTER, CIRCUMFERENCE, INNER, RADIUS, RING, STATUS_KEYS, STROKE, WIDTH } from './ChargingVisual.constants';
 import { ChargingVisualProps } from './ChargingVisual.types';
 import { styles } from './ChargingVisual.styles';
 
@@ -18,6 +28,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 // Todos os efeitos leem o MESMO SharedValue (`progress`): anel, ondas e número ficam
 // sincronizados porque derivam do percentual vindo do estado, não de timers independentes.
 export function ChargingVisual({ pct, status }: ChargingVisualProps) {
+  const { t } = useTranslation();
+  const label = t(STATUS_KEYS[status]);
   const reduceMotion = useReducedMotion(); // respeita "Reduzir Movimento" do sistema
   const active = status === 'charging' && !reduceMotion;
 
@@ -37,7 +49,10 @@ export function ChargingVisual({ pct, status }: ChargingVisualProps) {
     }
     // Pulsação de intensidade do brilho (respiração lenta, não pisca).
     glow.value = withRepeat(
-      withSequence(withTiming(1, { duration: 1900, easing: Easing.inOut(Easing.sin) }), withTiming(0.5, { duration: 1900, easing: Easing.inOut(Easing.sin) })),
+      withSequence(
+        withTiming(1, { duration: 1900, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0.5, { duration: 1900, easing: Easing.inOut(Easing.sin) }),
+      ),
       -1,
     );
     return () => cancelAnimation(glow);
@@ -50,7 +65,12 @@ export function ChargingVisual({ pct, status }: ChargingVisualProps) {
   }));
 
   return (
-    <View style={styles.wrap} accessibilityRole="progressbar" accessibilityLabel={`${LABELS[status]} ${Math.round(pct)} percent`} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}>
+    <View
+      style={styles.wrap}
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('charging.a11yProgress', { status: label, pct: Math.round(pct) })}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
+    >
       <View style={styles.ring}>
         <Svg width={WIDTH} height={RING}>
           <Defs>
@@ -61,14 +81,47 @@ export function ChargingVisual({ pct, status }: ChargingVisualProps) {
           <Circle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.border} strokeWidth={STROKE} fill="none" />
           <G clipPath="url(#innerClip)">
             <EnergyWaves cx={CENTER} cy={RING / 2} radius={INNER} level={progress} active={active} fill={colors.energy} />
-            <EnergyParticles count={14} x0={CENTER - INNER * 0.8} x1={CENTER + INNER * 0.8} yBottom={RING / 2 + INNER} yTop={RING / 2 - INNER * 0.5} seed={42} color={colors.energy} active={active} />
+            <EnergyParticles
+              count={14}
+              x0={CENTER - INNER * 0.8}
+              x1={CENTER + INNER * 0.8}
+              yBottom={RING / 2 + INNER}
+              yTop={RING / 2 - INNER * 0.5}
+              seed={42}
+              color={colors.energy}
+              active={active}
+            />
           </G>
-          <AnimatedCircle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.energy} strokeWidth={STROKE + 14} fill="none" strokeLinecap="butt" rotation={-90} origin={`${CENTER}, ${RING / 2}`} animatedProps={glowProps} />
-          <AnimatedCircle cx={CENTER} cy={RING / 2} r={RADIUS} stroke={colors.energy} strokeWidth={STROKE} fill="none" strokeLinecap="round" rotation={-90} origin={`${CENTER}, ${RING / 2}`} animatedProps={ringProps} />
+          <AnimatedCircle
+            cx={CENTER}
+            cy={RING / 2}
+            r={RADIUS}
+            stroke={colors.energy}
+            strokeWidth={STROKE + 14}
+            fill="none"
+            strokeLinecap="butt"
+            rotation={-90}
+            origin={`${CENTER}, ${RING / 2}`}
+            animatedProps={glowProps}
+          />
+          <AnimatedCircle
+            cx={CENTER}
+            cy={RING / 2}
+            r={RADIUS}
+            stroke={colors.energy}
+            strokeWidth={STROKE}
+            fill="none"
+            strokeLinecap="round"
+            rotation={-90}
+            origin={`${CENTER}, ${RING / 2}`}
+            animatedProps={ringProps}
+          />
         </Svg>
         <View style={styles.center} pointerEvents="none">
           <Zap size={22} color={colors.textPrimary} fill={colors.textPrimary} />
-          <AppText variant="callout" color="textSecondary">{LABELS[status]}</AppText>
+          <AppText variant="callout" color="textSecondary">
+            {label}
+          </AppText>
           <AnimatedPercent value={progress} initial={pct} />
         </View>
       </View>

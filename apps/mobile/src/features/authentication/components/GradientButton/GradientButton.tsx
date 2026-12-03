@@ -14,8 +14,21 @@ export function GradientButton({ label, onPress, status = 'idle', disabled, test
   const inactive = disabled || status !== 'idle'; // bloqueia envios simultâneos
   return (
     <Animated.View style={style}>
-      <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: inactive, busy: status === 'loading' }}
-        disabled={inactive} onPress={onPress} onPressIn={() => { scale.value = withSpring(0.97); }} onPressOut={() => { scale.value = withSpring(1); }} style={styles.btn}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: inactive, busy: status === 'loading' }}
+        disabled={inactive}
+        onPress={onPress}
+        onPressIn={() => {
+          scale.value = withSpring(0.97);
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1);
+        }}
+        style={styles.btn}
+      >
         <Svg style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id="btn" x1="0" y1="0" x2="1" y2="0">
@@ -26,9 +39,15 @@ export function GradientButton({ label, onPress, status = 'idle', disabled, test
           <Rect width="100%" height="100%" fill="url(#btn)" />
         </Svg>
         <View style={styles.row}>
-          {status === 'loading' ? <ActivityIndicator color={colors.textPrimary} /> : status === 'success' ? <Check size={22} color={colors.textPrimary} /> : (
+          {status === 'loading' ? (
+            <ActivityIndicator color={colors.textPrimary} />
+          ) : status === 'success' ? (
+            <Check size={22} color={colors.textPrimary} />
+          ) : (
             <>
-              <AppText variant="headline" style={styles.label}>{label}</AppText>
+              <AppText variant="headline" style={styles.label}>
+                {label}
+              </AppText>
               <ArrowRight size={20} color={colors.textPrimary} style={styles.arrow} />
             </>
           )}

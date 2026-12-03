@@ -15,7 +15,10 @@ const CHANGE: Record<Metric, Record<Period, number>> = {
   cost: { week: -3, month: -8, year: 5 },
 };
 // base, variação e escala por período (energia/custo somam mais em períodos longos)
-const BASE: Record<Metric, { base: number; amp: number; unit: string; decimals: number; scale: Record<Period, number>; goodWhenDown: boolean }> = {
+const BASE: Record<
+  Metric,
+  { base: number; amp: number; unit: string; decimals: number; scale: Record<Period, number>; goodWhenDown: boolean }
+> = {
   efficiency: { base: 14.8, amp: 2.4, unit: 'kWh/100 km', decimals: 1, scale: { week: 1, month: 1, year: 1 }, goodWhenDown: true },
   energy: { base: 9, amp: 4, unit: 'kWh', decimals: 1, scale: { week: 1, month: 1.1, year: 32 }, goodWhenDown: false },
   cost: { base: 3.2, amp: 1.4, unit: '€', decimals: 2, scale: { week: 1, month: 1.1, year: 32 }, goodWhenDown: true },
@@ -38,11 +41,70 @@ export function getSeries(metric: Metric, period: Period): Series {
     values.push(Number(v.toFixed(m.decimals + 1)));
   }
   const average = values.reduce((a, b) => a + b, 0) / n;
-  return { values, labels: LABELS[period], unit: m.unit, decimals: m.decimals, average, changePct: CHANGE[metric][period], goodWhenDown: m.goodWhenDown };
+  return {
+    values,
+    labels: LABELS[period],
+    unit: m.unit,
+    decimals: m.decimals,
+    average,
+    changePct: CHANGE[metric][period],
+    goodWhenDown: m.goodWhenDown,
+  };
 }
 
 export const PERIOD_STATS: Record<Period, PeriodStats> = {
-  week: { chargedKwh: 74, chargedChange: 4, cost: 21.4, costChange: -3, distanceKm: 421, distanceChange: 6, avgRangeKm: 342, whPerKm: 148, regenKwh: 9.6, previousEfficiency: 15.7, currentEfficiency: 14.8, breakdown: [{ label: 'Fast', pct: 52 }, { label: 'Medium', pct: 38 }, { label: 'Other', pct: 10 }] },
-  month: { chargedKwh: 324, chargedChange: 8, cost: 92.4, costChange: -8, distanceKm: 1830, distanceChange: 9, avgRangeKm: 336, whPerKm: 151, regenKwh: 41, previousEfficiency: 16.8, currentEfficiency: 14.8, breakdown: [{ label: 'Fast', pct: 56 }, { label: 'Medium', pct: 34 }, { label: 'Other', pct: 10 }] },
-  year: { chargedKwh: 3890, chargedChange: 11, cost: 1118, costChange: 5, distanceKm: 21400, distanceChange: 14, avgRangeKm: 329, whPerKm: 156, regenKwh: 498, previousEfficiency: 15.4, currentEfficiency: 14.8, breakdown: [{ label: 'Fast', pct: 48 }, { label: 'Medium', pct: 41 }, { label: 'Other', pct: 11 }] },
+  week: {
+    chargedKwh: 74,
+    chargedChange: 4,
+    cost: 21.4,
+    costChange: -3,
+    distanceKm: 421,
+    distanceChange: 6,
+    avgRangeKm: 342,
+    whPerKm: 148,
+    regenKwh: 9.6,
+    previousEfficiency: 15.7,
+    currentEfficiency: 14.8,
+    breakdown: [
+      { kind: 'fast', pct: 52 },
+      { kind: 'medium', pct: 38 },
+      { kind: 'other', pct: 10 },
+    ],
+  },
+  month: {
+    chargedKwh: 324,
+    chargedChange: 8,
+    cost: 92.4,
+    costChange: -8,
+    distanceKm: 1830,
+    distanceChange: 9,
+    avgRangeKm: 336,
+    whPerKm: 151,
+    regenKwh: 41,
+    previousEfficiency: 16.8,
+    currentEfficiency: 14.8,
+    breakdown: [
+      { kind: 'fast', pct: 56 },
+      { kind: 'medium', pct: 34 },
+      { kind: 'other', pct: 10 },
+    ],
+  },
+  year: {
+    chargedKwh: 3890,
+    chargedChange: 11,
+    cost: 1118,
+    costChange: 5,
+    distanceKm: 21400,
+    distanceChange: 14,
+    avgRangeKm: 329,
+    whPerKm: 156,
+    regenKwh: 498,
+    previousEfficiency: 15.4,
+    currentEfficiency: 14.8,
+    breakdown: [
+      { kind: 'fast', pct: 48 },
+      { kind: 'medium', pct: 41 },
+      { kind: 'other', pct: 11 },
+    ],
+  },
 };

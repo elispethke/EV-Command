@@ -52,14 +52,15 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 
 | Area | Choice |
 | --- | --- |
-| App | React Native 0.88 (CLI, not Expo), React 19, TypeScript |
+| App | React Native 0.88 with Expo SDK 58 (dev client, prebuild), React 19, TypeScript |
 | Navigation | React Navigation 7 (native stack + bottom tabs) |
-| State | Zustand |
+| State | Zustand (client state), TanStack Query (server state) |
+| i18n | i18next + react-i18next (English, Portuguese) |
 | Forms and validation | React Hook Form + Zod |
 | Animation and graphics | Reanimated 4, Gesture Handler, `react-native-svg` |
 | Maps | `react-native-maps` |
 | Backend | Firebase Auth (email/password + Google) and Cloud Firestore, via React Native Firebase |
-| Quality | Jest + React Native Testing Library, ESLint, Prettier, `tsc --noEmit` |
+| Quality | Jest + React Native Testing Library, ESLint, Prettier, `tsc --noEmit`, GitHub Actions CI, Git hooks (Conventional Commits) |
 | E2E | Maestro against the Firebase Emulator Suite |
 | Tooling | pnpm workspaces monorepo |
 
@@ -73,8 +74,8 @@ ev-command/
 │   │   ├── features/          # one folder per feature, each self-contained (see below)
 │   │   │   ├── authentication/  analytics/  charging/  home/
 │   │   │   └── profile/  route-planner/  stations/
-│   │   ├── shared/            # genuinely reusable pieces: components, hooks, styles, theme, types, utils
-│   │   ├── services/firebase/ # global Firebase infrastructure (emulator wiring)
+│   │   ├── shared/            # genuinely reusable pieces: components, config, hooks, i18n, styles, theme, types, utils
+│   │   ├── services/          # global infrastructure: api/ (data boundary, QueryClient), firebase/ (emulator wiring)
 │   │   ├── assets/images/     # photos used by the UI
 │   │   └── types/             # ambient type declarations
 │   ├── __tests__/             # Jest suites
@@ -98,8 +99,12 @@ features/charging/
 
 Imports use the `@/` alias (`@/shared/components`, `@/features/charging`). Features import each other only through their `index.ts`, and nothing imports from `app/`.
 
-Design decisions worth calling out:
+Design decisions are recorded in [`docs/adr`](docs/adr/README.md). Worth calling out:
 
+- **Server state goes through one boundary.** Screens call `use…Query` hooks (TanStack Query) backed by `services/api`; they render loading, error (with retry) and content states. Swapping the simulated data for a real API touches the service functions only.
+- **Resilience.** A top-level `ErrorBoundary` catches render errors and offers a retry; `logger` is the single exit for logs and can forward errors to a monitoring service.
+- **Internationalization.** English and Portuguese with i18next and compile-time checked keys; switch it in Profile → Preferences.
+- **Environments.** `development`, `staging` and `production` profiles in `eas.json` set `EXPO_PUBLIC_APP_ENV`, read through `shared/config`.
 - **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` folders with no React dependency.
 - **One source of truth for the look.** All colors, spacing and type sizes come from `shared/theme`, every component keeps its styles in a `.styles.ts` file built with `StyleSheet.create`, and screens are composed from shared components.
 - **Session-gated navigation.** `app/navigation/RootNavigator` renders the Auth or Main stack only after the session state is known.
@@ -150,11 +155,15 @@ EV_EMULATOR=1 pnpm mobile start:metro --reset-cache
 ## Quality
 
 ```bash
-pnpm typecheck   # TypeScript, no emit
-pnpm lint        # ESLint
-pnpm test        # 33 unit and component tests
-pnpm mobile e2e  # Maestro flows against the emulators (needs a booted simulator)
+pnpm typecheck       # TypeScript, no emit
+pnpm lint            # ESLint
+pnpm format:check    # Prettier
+pnpm test            # unit, hook and component tests
+pnpm test:coverage   # same, with a coverage report and thresholds
+pnpm mobile e2e      # Maestro flows against the emulators (needs a booted simulator)
 ```
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, format check, tests with coverage and an iOS Metro bundle on every push and pull request. `pnpm install` also points Git at `.githooks/`: a pre-commit hook runs the same static checks and a commit-msg hook enforces [Conventional Commits](https://www.conventionalcommits.org).
 
 The E2E suite covers the splash and slide-to-enter, login validation and wrong credentials, registration validation, the full register → home → session persistence → logout → login journey (including a check of the stored Firestore profile), and password reset.
 
@@ -163,7 +172,8 @@ The E2E suite covers the splash and slide-to-enter, login validation and wrong c
 - [ ] Replace simulated station and vehicle data with a real charging-network API
 - [ ] Android build with Firebase config
 - [ ] Push notifications for charge completion
-- [ ] CI pipeline running typecheck, lint and unit tests on every push
+- [x] CI pipeline running typecheck, lint, tests and a bundle check on every push
+- [ ] Crash reporting (register a reporter with `setErrorReporter`, e.g. Sentry)
 
 ## Author
 

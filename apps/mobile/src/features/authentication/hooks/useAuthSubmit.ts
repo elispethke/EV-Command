@@ -10,17 +10,33 @@ export function useAuthSubmit() {
   const [formError, setFormError] = useState<string | null>(null);
   const busy = useRef(false); // trava síncrona: dois toques rápidos não disparam dois envios
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
 
   const run = async (fn: () => Promise<unknown>, onState: (b: boolean) => void) => {
     if (busy.current) return;
-    busy.current = true; setFormError(null); onState(true);
-    try { await fn(); if (mounted.current) setStatus('success'); }
-    catch (e) { if (mounted.current) { setFormError(authErrorMessage(e)); setStatus('idle'); } }
-    finally { busy.current = false; if (mounted.current) onState(false); }
+    busy.current = true;
+    setFormError(null);
+    onState(true);
+    try {
+      await fn();
+      if (mounted.current) setStatus('success');
+    } catch (e) {
+      if (mounted.current) {
+        setFormError(authErrorMessage(e));
+        setStatus('idle');
+      }
+    } finally {
+      busy.current = false;
+      if (mounted.current) onState(false);
+    }
   };
 
-  const runWithEmail = (fn: () => Promise<unknown>) => run(fn, (b) => b && setStatus('loading'));
+  const runWithEmail = (fn: () => Promise<unknown>) => run(fn, b => b && setStatus('loading'));
   const runWithGoogle = (fn: () => Promise<unknown>) => run(fn, setGoogleBusy);
 
   return { status, googleBusy, formError, runWithEmail, runWithGoogle };

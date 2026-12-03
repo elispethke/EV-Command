@@ -12,10 +12,16 @@ export interface Series {
 }
 
 export interface PeriodStats {
-  chargedKwh: number; chargedChange: number;
-  cost: number; costChange: number;
-  distanceKm: number; distanceChange: number;
-  avgRangeKm: number; whPerKm: number; regenKwh: number;
-  previousEfficiency: number; currentEfficiency: number;
-  breakdown: { label: string; pct: number }[];
+  chargedKwh: number;
+  chargedChange: number;
+  cost: number;
+  costChange: number;
+  distanceKm: number;
+  distanceChange: number;
+  avgRangeKm: number;
+  whPerKm: number;
+  regenKwh: number;
+  previousEfficiency: number;
+  currentEfficiency: number;
+  breakdown: { kind: 'fast' | 'medium' | 'other'; pct: number }[];
 }

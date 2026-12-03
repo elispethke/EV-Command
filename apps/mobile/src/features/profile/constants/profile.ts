@@ -1,12 +1,24 @@
+import { TranslationKey } from '@/shared/i18n';
+
 export const CHARGE_LIMITS = [70, 80, 90, 100];
 
-export const FAQ = [
-  { q: 'Why does charging slow down after 80%?', a: 'Batteries accept less power as they fill to protect their cells. Stopping at 80% is usually the fastest way to add range.' },
-  { q: 'How is the estimated range calculated?', a: 'From your battery percentage and your recent average consumption. Cold weather and high speed reduce it.' },
-  { q: 'Is the vehicle data real?', a: 'This is a portfolio demo: all telemetry is simulated, no real vehicle is connected.' },
+export const FAQ: { id: string; q: TranslationKey; a: TranslationKey }[] = [
+  { id: 'slowdown', q: 'profile.helpScreen.q1', a: 'profile.helpScreen.a1' },
+  { id: 'range', q: 'profile.helpScreen.q2', a: 'profile.helpScreen.a2' },
+  { id: 'data', q: 'profile.helpScreen.q3', a: 'profile.helpScreen.a3' },
 ];
 
 export const SUPPORT_MAILTO = 'mailto:support@evcommand.app';
 
-export const UNIT_OPTIONS = [{ value: 'km', label: 'Kilometers' }, { value: 'mi', label: 'Miles' }] as const;
-export const CURRENCY_OPTIONS = [{ value: 'EUR', label: 'Euro (€)' }, { value: 'USD', label: 'Dollar ($)' }] as const;
+export const UNIT_OPTIONS: { value: 'km' | 'mi'; labelKey: TranslationKey }[] = [
+  { value: 'km', labelKey: 'profile.prefs.kilometers' },
+  { value: 'mi', labelKey: 'profile.prefs.miles' },
+];
+export const CURRENCY_OPTIONS: { value: 'EUR' | 'USD'; labelKey: TranslationKey }[] = [
+  { value: 'EUR', labelKey: 'profile.prefs.euro' },
+  { value: 'USD', labelKey: 'profile.prefs.dollar' },
+];
+export const LANGUAGE_OPTIONS: { value: 'en' | 'pt'; labelKey: TranslationKey }[] = [
+  { value: 'en', labelKey: 'profile.prefs.english' },
+  { value: 'pt', labelKey: 'profile.prefs.portuguese' },
+];

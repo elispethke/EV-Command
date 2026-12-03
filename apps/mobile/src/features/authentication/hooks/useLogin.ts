@@ -8,10 +8,14 @@ import { useAuthSubmit } from './useAuthSubmit';
 
 export function useLogin() {
   const navigation = useNavigation<AuthStackNavigation>();
-  const { control, handleSubmit, formState: { errors } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
   const { status, googleBusy, formError, runWithEmail, runWithGoogle } = useAuthSubmit();
 
-  const submit = handleSubmit((d) => runWithEmail(() => signInWithEmail(d.email, d.password)));
+  const submit = handleSubmit(d => runWithEmail(() => signInWithEmail(d.email, d.password)));
   const signInGoogle = () => runWithGoogle(() => signInWithGoogle());
 
   return {

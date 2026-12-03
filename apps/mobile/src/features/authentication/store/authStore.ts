@@ -11,10 +11,10 @@ interface AuthState {
   finishIntro: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>(set => ({
   user: null,
   initializing: true,
   introDone: false,
-  setUser: (user) => set({ user, initializing: false }),
+  setUser: user => set({ user, initializing: false }),
   finishIntro: () => set({ introDone: true }),
 }));

@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo } from 'react';
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedProps,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { Circle } from 'react-native-svg';
 import { mulberry32 } from '@/shared/utils/random';
 import { EnergyParticlesProps, ParticleProps, ParticleSpec } from './EnergyParticles.types';

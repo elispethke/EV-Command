@@ -1,12 +1,27 @@
+import { TranslationKey } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Metric, Period } from '@/features/analytics/types/analytics.types';
 
-export const PERIODS = [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }] as const;
-
-export const METRICS: { value: Metric; label: string; color: string }[] = [
-  { value: 'efficiency', label: 'Efficiency', color: colors.primary },
-  { value: 'energy', label: 'Energy', color: colors.energy },
-  { value: 'cost', label: 'Cost', color: colors.navigation },
+export const PERIODS: { value: Period; labelKey: TranslationKey }[] = [
+  { value: 'week', labelKey: 'analytics.periods.week' },
+  { value: 'month', labelKey: 'analytics.periods.month' },
+  { value: 'year', labelKey: 'analytics.periods.year' },
 ];
 
-export const PERIOD_NAME: Record<Period, string> = { week: 'week', month: 'month', year: 'year' };
+export const METRICS: { value: Metric; labelKey: TranslationKey; color: string }[] = [
+  { value: 'efficiency', labelKey: 'analytics.metrics.efficiency', color: colors.primary },
+  { value: 'energy', labelKey: 'analytics.metrics.energy', color: colors.energy },
+  { value: 'cost', labelKey: 'analytics.metrics.cost', color: colors.navigation },
+];
+
+export const PERIOD_NAME_KEYS: Record<Period, TranslationKey> = {
+  week: 'analytics.periodNames.week',
+  month: 'analytics.periodNames.month',
+  year: 'analytics.periodNames.year',
+};
+
+export const BREAKDOWN_KEYS: Record<'fast' | 'medium' | 'other', TranslationKey> = {
+  fast: 'analytics.breakdown.fast',
+  medium: 'analytics.breakdown.medium',
+  other: 'analytics.breakdown.other',
+};

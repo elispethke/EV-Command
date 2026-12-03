@@ -7,7 +7,10 @@ export const routePath = ROUTE_COORDS.map(toLatLng);
 
 // Paradas de recarga ao longo da rota: pontos reais da polilinha mais próximos de cada cidade.
 const stopFor = (id: string, name: string, city: { latitude: number; longitude: number }, minutes: number) => ({
-  id, name, minutes, ...routePath[nearestIndex(routePath, city)],
+  id,
+  name,
+  minutes,
+  ...routePath[nearestIndex(routePath, city)],
 });
 const CHARGE_MIN = 25;
 

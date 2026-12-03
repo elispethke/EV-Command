@@ -18,7 +18,15 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const N = SAMPLE_COUNT;
 const PAD = { top: 10, bottom: 24, side: 4 };
 
-export function SmoothChart({ values, labels = [], height = 200, color = colors.primary, compact, unit = '', decimals = 1 }: SmoothChartProps) {
+export function SmoothChart({
+  values,
+  labels = [],
+  height = 200,
+  color = colors.primary,
+  compact,
+  unit = '',
+  decimals = 1,
+}: SmoothChartProps) {
   const reduce = useReducedMotion();
   const [width, setWidth] = useState(0);
   const sampled = useMemo(() => resample(values), [values]);
@@ -36,12 +44,17 @@ export function SmoothChart({ values, labels = [], height = 200, color = colors.
   const W = useSharedValue(0);
   const H = height - PAD.top - PAD.bottom;
 
-  useEffect(() => { reveal.value = reduce ? 1 : withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }); }, [reveal, reduce]);
+  useEffect(() => {
+    reveal.value = reduce ? 1 : withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) });
+  }, [reveal, reduce]);
 
   // Troca de período/métrica: o quadro atual (mesmo que a animação anterior esteja no meio) vira "from".
   useEffect(() => {
     const k = t.get();
-    const f = fromV.get(), g = toV.get(), fd = fromD.get(), gd = toD.get();
+    const f = fromV.get(),
+      g = toV.get(),
+      fd = fromD.get(),
+      gd = toD.get();
     fromV.set(f.map((v, i) => v + (g[i] - v) * k));
     fromD.set([fd[0] + (gd[0] - fd[0]) * k, fd[1] + (gd[1] - fd[1]) * k]);
     toV.set(sampled);
@@ -50,7 +63,10 @@ export function SmoothChart({ values, labels = [], height = 200, color = colors.
     t.set(reduce ? 1 : withTiming(1, { duration: 750, easing: Easing.inOut(Easing.cubic) }));
   }, [sampled, dom, reduce, t, fromV, toV, fromD, toD]);
 
-  const onLayout = (e: LayoutChangeEvent) => { setWidth(e.nativeEvent.layout.width); W.value = e.nativeEvent.layout.width; };
+  const onLayout = (e: LayoutChangeEvent) => {
+    setWidth(e.nativeEvent.layout.width);
+    W.value = e.nativeEvent.layout.width;
+  };
 
   const lineProps = useAnimatedProps(() => {
     const w = W.value - PAD.side * 2;
@@ -77,8 +93,15 @@ export function SmoothChart({ values, labels = [], height = 200, color = colors.
   const clipProps = useAnimatedProps(() => ({ width: Math.max(0, W.value * reveal.value) }));
 
   // Cursor interativo: valor lido na posição do dedo, direto do quadro interpolado atual.
-  const idx = () => { 'worklet'; return Math.round(Math.min(1, Math.max(0, (touchX.value - PAD.side) / Math.max(1, W.value - PAD.side * 2))) * (N - 1)); };
-  const valueAt = () => { 'worklet'; const i = idx(); return fromV.value[i] + (toV.value[i] - fromV.value[i]) * t.value; };
+  const idx = () => {
+    'worklet';
+    return Math.round(Math.min(1, Math.max(0, (touchX.value - PAD.side) / Math.max(1, W.value - PAD.side * 2))) * (N - 1));
+  };
+  const valueAt = () => {
+    'worklet';
+    const i = idx();
+    return fromV.value[i] + (toV.value[i] - fromV.value[i]) * t.value;
+  };
   const cursorLine = useAnimatedProps(() => {
     const x = PAD.side + (idx() / (N - 1)) * (W.value - PAD.side * 2);
     return { x1: x, x2: x, opacity: touch.value };
@@ -86,15 +109,26 @@ export function SmoothChart({ values, labels = [], height = 200, color = colors.
   const cursorDot = useAnimatedProps(() => {
     const lo = fromD.value[0] + (toD.value[0] - fromD.value[0]) * t.value;
     const hi = fromD.value[1] + (toD.value[1] - fromD.value[1]) * t.value;
-    return { cx: PAD.side + (idx() / (N - 1)) * (W.value - PAD.side * 2), cy: PAD.top + H - ((valueAt() - lo) / (hi - lo)) * H, opacity: touch.value };
+    return {
+      cx: PAD.side + (idx() / (N - 1)) * (W.value - PAD.side * 2),
+      cy: PAD.top + H - ((valueAt() - lo) / (hi - lo)) * H,
+      opacity: touch.value,
+    };
   });
   const readout = useAnimatedProps(() => ({ text: `${valueAt().toFixed(decimals)} ${unit}`, opacity: touch.value } as never));
 
   const pan = Gesture.Pan()
     .activeOffsetX([-6, 6])
-    .onBegin((e) => { touchX.value = e.x; touch.value = withTiming(1, { duration: 120 }); })
-    .onUpdate((e) => { touchX.value = e.x; })
-    .onFinalize(() => { touch.value = withTiming(0, { duration: 250 }); });
+    .onBegin(e => {
+      touchX.value = e.x;
+      touch.value = withTiming(1, { duration: 120 });
+    })
+    .onUpdate(e => {
+      touchX.value = e.x;
+    })
+    .onFinalize(() => {
+      touch.value = withTiming(0, { duration: 250 });
+    });
 
   const gid = `g-${color.replace(/[^a-z0-9]/gi, '')}`;
   const ticks = labels.length;
@@ -108,19 +142,57 @@ export function SmoothChart({ values, labels = [], height = 200, color = colors.
                 <Stop offset="0" stopColor={color} stopOpacity="0.38" />
                 <Stop offset="1" stopColor={color} stopOpacity="0" />
               </LinearGradient>
-              <ClipPath id={`clip-${gid}`}><AnimatedRect x={0} y={0} height={height} animatedProps={clipProps} /></ClipPath>
+              <ClipPath id={`clip-${gid}`}>
+                <AnimatedRect x={0} y={0} height={height} animatedProps={clipProps} />
+              </ClipPath>
             </Defs>
-            {!compact && [0.25, 0.5, 0.75].map((f) => (
-              <Line key={f} x1={0} x2={width} y1={PAD.top + H * f} y2={PAD.top + H * f} stroke={colors.border} strokeWidth={0.5} strokeDasharray="2 5" />
-            ))}
+            {!compact &&
+              [0.25, 0.5, 0.75].map(f => (
+                <Line
+                  key={f}
+                  x1={0}
+                  x2={width}
+                  y1={PAD.top + H * f}
+                  y2={PAD.top + H * f}
+                  stroke={colors.border}
+                  strokeWidth={0.5}
+                  strokeDasharray="2 5"
+                />
+              ))}
             <AnimatedPath animatedProps={areaProps} fill={`url(#${gid})`} clipPath={`url(#clip-${gid})`} />
-            <AnimatedPath animatedProps={lineProps} stroke={color} strokeWidth={compact ? 2 : 2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" clipPath={`url(#clip-${gid})`} />
-            {!compact && <AnimatedLine y1={PAD.top} y2={PAD.top + H} stroke={colors.textSecondary} strokeWidth={1} strokeDasharray="3 3" animatedProps={cursorLine} />}
+            <AnimatedPath
+              animatedProps={lineProps}
+              stroke={color}
+              strokeWidth={compact ? 2 : 2.5}
+              fill="none"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              clipPath={`url(#clip-${gid})`}
+            />
+            {!compact && (
+              <AnimatedLine
+                y1={PAD.top}
+                y2={PAD.top + H}
+                stroke={colors.textSecondary}
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                animatedProps={cursorLine}
+              />
+            )}
             {!compact && <AnimatedCircle r={5} fill={colors.background} stroke={color} strokeWidth={2.5} animatedProps={cursorDot} />}
-            {!compact && labels.map((l, i) => (
-              <SvgText key={l} x={PAD.side + (i / Math.max(1, ticks - 1)) * (width - PAD.side * 2)} y={height - 6} fill={colors.textSecondary} fontSize={10}
-                textAnchor={i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle'}>{l}</SvgText>
-            ))}
+            {!compact &&
+              labels.map((l, i) => (
+                <SvgText
+                  key={l}
+                  x={PAD.side + (i / Math.max(1, ticks - 1)) * (width - PAD.side * 2)}
+                  y={height - 6}
+                  fill={colors.textSecondary}
+                  fontSize={10}
+                  textAnchor={i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle'}
+                >
+                  {l}
+                </SvgText>
+              ))}
           </Svg>
         )}
         {!compact && <AnimatedInput editable={false} pointerEvents="none" defaultValue="" animatedProps={readout} style={styles.readout} />}

@@ -9,7 +9,9 @@ import { styles } from './DestinationMarker.styles';
 export function DestinationMarker({ coordinate }: DestinationMarkerProps) {
   return (
     <Marker coordinate={coordinate} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-      <View style={styles.pin}><Flag size={13} color={colors.textPrimary} fill={colors.textPrimary} /></View>
+      <View style={styles.pin}>
+        <Flag size={13} color={colors.textPrimary} fill={colors.textPrimary} />
+      </View>
     </Marker>
   );
 }

@@ -7,7 +7,7 @@ ROOT="$(cd ../.. && pwd)"
 export PATH="$HOME/.maestro/bin:$PATH"
 
 pkill -f "react-native start" 2>/dev/null || true
-EV_EMULATOR=1 pnpm exec react-native start --reset-cache > /tmp/ev-metro-e2e.log 2>&1 &
+EV_EMULATOR=1 EXPO_PUBLIC_LOCALE=en pnpm exec react-native start --reset-cache > /tmp/ev-metro-e2e.log 2>&1 &
 METRO_PID=$!
 trap 'kill $METRO_PID 2>/dev/null || true' EXIT
 sleep 8

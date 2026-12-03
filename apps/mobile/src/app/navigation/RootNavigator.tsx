@@ -8,7 +8,14 @@ import { MainNavigator } from './MainNavigator';
 // Tema de navegação alinhado ao design system: evita flash branco entre transições.
 const navTheme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.background, card: colors.surface, border: colors.border, primary: colors.primary, text: colors.textPrimary },
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.background,
+    card: colors.surface,
+    border: colors.border,
+    primary: colors.primary,
+    text: colors.textPrimary,
+  },
 };
 
 // Porteiro de rotas. A decisão só acontece depois que a Splash terminou, e a Splash só termina
@@ -17,8 +24,8 @@ const navTheme = {
 // (nem o contrário), e as telas principais não existem sem sessão.
 export function RootNavigator() {
   useAuthBootstrap();
-  const introDone = useAuthStore((s) => s.introDone);
-  const user = useAuthStore((s) => s.user);
+  const introDone = useAuthStore(s => s.introDone);
+  const user = useAuthStore(s => s.user);
   if (!introDone) return <SplashScreen />;
   return (
     <NavigationContainer theme={navTheme} key={user ? 'main' : 'auth'}>

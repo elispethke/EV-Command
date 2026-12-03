@@ -1,3 +1,4 @@
+import { TranslationKey } from '@/shared/i18n';
 import { ChargingStatus } from '@/features/charging/types/charging.types';
 
 export const WIDTH = 260;
@@ -8,4 +9,8 @@ export const RADIUS = (RING - STROKE) / 2 - 14; // margem >= metade do traço do
 export const INNER = RADIUS - STROKE / 2 - 3;
 export const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export const LABELS: Record<ChargingStatus, string> = { charging: 'Charging', paused: 'Paused', completed: 'Charged' };
+export const STATUS_KEYS = {
+  charging: 'charging.status.charging',
+  paused: 'charging.status.paused',
+  completed: 'charging.status.completed',
+} as const satisfies Record<ChargingStatus, TranslationKey>;

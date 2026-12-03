@@ -11,7 +11,9 @@ export function MetricTile({ icon, value, label }: MetricTileProps) {
         {icon}
         <AppText variant="headline">{value}</AppText>
       </View>
-      <AppText variant="caption" color="textSecondary">{label}</AppText>
+      <AppText variant="caption" color="textSecondary">
+        {label}
+      </AppText>
     </View>
   );
 }

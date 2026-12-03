@@ -8,7 +8,7 @@ import { styles } from './SegmentedControl.styles';
 export function SegmentedControl<T extends string>({ options, value, onChange }: SegmentedControlProps<T>) {
   return (
     <View style={styles.track} accessibilityRole="tablist">
-      {options.map((option) => {
+      {options.map(option => {
         const active = option.value === value;
         return (
           <Pressable
@@ -16,7 +16,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, active && styles.active]}>
+            style={[styles.segment, active && styles.active]}
+          >
             <AppText variant="callout">{option.label}</AppText>
           </Pressable>
         );

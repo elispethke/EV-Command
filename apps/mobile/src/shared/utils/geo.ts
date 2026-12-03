@@ -1,4 +1,7 @@
-export interface LatLng { latitude: number; longitude: number }
+export interface LatLng {
+  latitude: number;
+  longitude: number;
+}
 
 const EARTH_RADIUS_KM = 6371;
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -17,7 +20,10 @@ export function nearestIndex(points: readonly LatLng[], target: LatLng): number 
   let bestDist = Infinity;
   points.forEach((p, i) => {
     const d = haversineKm(p, target);
-    if (d < bestDist) { bestDist = d; best = i; }
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
   });
   return best;
 }

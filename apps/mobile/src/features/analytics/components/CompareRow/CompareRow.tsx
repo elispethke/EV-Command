@@ -10,10 +10,21 @@ export function CompareRow({ label, value, max, strong }: CompareRowProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.between}>
-        <AppText variant="callout" color={strong ? 'textPrimary' : 'textSecondary'}>{label}</AppText>
-        <AppText variant="callout" color={strong ? 'textPrimary' : 'textSecondary'}>{value.toFixed(1)} kWh/100 km</AppText>
+        <AppText variant="callout" color={strong ? 'textPrimary' : 'textSecondary'}>
+          {label}
+        </AppText>
+        <AppText variant="callout" color={strong ? 'textPrimary' : 'textSecondary'}>
+          {value.toFixed(1)} kWh/100 km
+        </AppText>
       </View>
-      <View style={styles.thin}><View style={[styles.thinFill, { width: `${(value / max) * 100}%`, backgroundColor: strong ? colors.textPrimary : colors.textSecondary, opacity: barOpacity }]} /></View>
+      <View style={styles.thin}>
+        <View
+          style={[
+            styles.thinFill,
+            { width: `${(value / max) * 100}%`, backgroundColor: strong ? colors.textPrimary : colors.textSecondary, opacity: barOpacity },
+          ]}
+        />
+      </View>
     </View>
   );
 }

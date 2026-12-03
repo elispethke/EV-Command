@@ -10,7 +10,8 @@ export function Chip({ label, active, onPress, icon }: ChipProps) {
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      style={[styles.chip, active && styles.active]}>
+      style={[styles.chip, active && styles.active]}
+    >
       {icon}
       <AppText variant="callout">{label}</AppText>
     </Pressable>

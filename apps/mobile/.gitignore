@@ -81,3 +81,6 @@ web-build/
 # CNG: ios/ e android/ são gerados por `expo prebuild`
 /ios
 /android
+
+# Cobertura de testes (jest --coverage)
+coverage/

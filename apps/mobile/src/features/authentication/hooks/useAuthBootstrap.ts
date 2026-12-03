@@ -6,10 +6,10 @@ import { useIdentityStore } from '@/features/authentication/store/identityStore'
 
 // Assina o estado de autenticação do Firebase (persistência de sessão é nativa do SDK).
 export function useAuthBootstrap() {
-  const setUser = useAuthStore((s) => s.setUser);
+  const setUser = useAuthStore(s => s.setUser);
   useEffect(() => {
     connectEmulatorsIfEnabled(); // antes de qualquer chamada ao Auth
-    return onAuthChanged((user) => {
+    return onAuthChanged(user => {
       if (user) useIdentityStore.getState().setIdentity({ name: user.displayName || 'Driver', email: user.email ?? '' });
       setUser(user);
     });

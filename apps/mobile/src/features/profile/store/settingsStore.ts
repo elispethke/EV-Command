@@ -13,13 +13,13 @@ export interface SettingsState {
   setSecurity: <K extends keyof SettingsState['security']>(k: K, v: SettingsState['security'][K]) => void;
 }
 
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>(set => ({
   vehicle: { name: 'My EV', model: 'Aurora GT Long Range', plate: 'AB-12-CD', chargeLimitPct: 90 },
   notifications: { charging: true, trips: true, alerts: true, promos: false },
   prefs: { units: 'km', currency: 'EUR', reduceMotion: false },
   security: { biometric: true, twoFactor: false, pin: null },
-  setVehicle: (v) => set((s) => ({ vehicle: { ...s.vehicle, ...v } })),
-  setNotification: (k, v) => set((s) => ({ notifications: { ...s.notifications, [k]: v } })),
-  setPref: (k, v) => set((s) => ({ prefs: { ...s.prefs, [k]: v } })),
-  setSecurity: (k, v) => set((s) => ({ security: { ...s.security, [k]: v } })),
+  setVehicle: v => set(s => ({ vehicle: { ...s.vehicle, ...v } })),
+  setNotification: (k, v) => set(s => ({ notifications: { ...s.notifications, [k]: v } })),
+  setPref: (k, v) => set(s => ({ prefs: { ...s.prefs, [k]: v } })),
+  setSecurity: (k, v) => set(s => ({ security: { ...s.security, [k]: v } })),
 }));

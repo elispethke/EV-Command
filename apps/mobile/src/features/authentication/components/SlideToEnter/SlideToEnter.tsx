@@ -1,9 +1,21 @@
 import React, { useEffect } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { ChevronsRight } from 'lucide-react-native';
 import { AppText } from '@/shared/components/AppText';
+import { useTranslation } from '@/shared/i18n';
 import { colors, sizes } from '@/shared/theme';
 import { PAD, THUMB_W, TRIGGER } from './SlideToEnter.constants';
 import { SlideToEnterProps } from './SlideToEnter.types';
@@ -13,6 +25,7 @@ const carThumb = require('@/assets/images/car-thumb.jpg');
 
 // Botão deslizante: o "carro" é a alça. Gesture Handler + Reanimated: o arraste roda 100% na UI thread.
 export function SlideToEnter({ onComplete }: SlideToEnterProps) {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const reduce = useReducedMotion();
   const trackW = width - sizes.screenPadding * 4;
@@ -24,18 +37,30 @@ export function SlideToEnter({ onComplete }: SlideToEnterProps) {
   // dica sutil: o carro "puxa" um pouco para a direita de tempos em tempos
   useEffect(() => {
     if (reduce) return;
-    hint.value = withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 900 }), withTiming(0, { duration: 1400 })), -1, false);
+    hint.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 900 }),
+        withTiming(0, { duration: 1400 }),
+      ),
+      -1,
+      false,
+    );
   }, [hint, reduce]);
 
   const finish = () => onComplete();
 
   const pan = Gesture.Pan()
-    .onUpdate((e) => { if (!done.value) x.value = Math.min(max, Math.max(0, e.translationX)); })
+    .onUpdate(e => {
+      if (!done.value) x.value = Math.min(max, Math.max(0, e.translationX));
+    })
     .onEnd(() => {
       if (done.value) return;
       if (x.value >= max * TRIGGER) {
         done.value = true;
-        x.value = withTiming(max, { duration: 160 }, (ok) => { if (ok) runOnJS(finish)(); });
+        x.value = withTiming(max, { duration: 160 }, ok => {
+          if (ok) runOnJS(finish)();
+        });
       } else {
         x.value = withSpring(0, { damping: 16, stiffness: 180 });
       }
@@ -46,11 +71,18 @@ export function SlideToEnter({ onComplete }: SlideToEnterProps) {
   const labelStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [0, max * 0.5], [1, 0], 'clamp') }));
 
   return (
-    <View accessible accessibilityRole="button" accessibilityLabel="Enter" accessibilityHint="Slide the car to the right to enter, or double tap"
-      accessibilityActions={[{ name: 'activate', label: 'Enter' }]} onAccessibilityAction={() => finish()} style={[styles.track, { width: trackW }]}>
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={t('auth.splash.enter')}
+      accessibilityHint={t('auth.splash.enterHint')}
+      accessibilityActions={[{ name: 'activate', label: t('auth.splash.enter') }]}
+      onAccessibilityAction={() => finish()}
+      style={[styles.track, { width: trackW }]}
+    >
       <Animated.View style={[styles.fill, fillStyle]} />
       <Animated.View style={[styles.labelBox, labelStyle]} pointerEvents="none">
-        <AppText style={styles.label}>Enter</AppText>
+        <AppText style={styles.label}>{t('auth.splash.enter')}</AppText>
         <ChevronsRight size={20} color={colors.textSecondary} />
       </Animated.View>
       <GestureDetector gesture={pan}>

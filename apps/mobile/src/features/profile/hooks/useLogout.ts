@@ -1,10 +1,17 @@
 import { Alert } from 'react-native';
+import { i18n } from '@/shared/i18n';
 import { signOut } from '@/features/authentication';
 
 export function useLogout() {
   return () =>
-    Alert.alert('Log out', 'You will need to sign in again.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: () => { signOut(); } },
+    Alert.alert(i18n.t('profile.logoutTitle'), i18n.t('profile.logoutMessage'), [
+      { text: i18n.t('profile.cancel'), style: 'cancel' },
+      {
+        text: i18n.t('profile.logoutTitle'),
+        style: 'destructive',
+        onPress: () => {
+          signOut();
+        },
+      },
     ]);
 }
