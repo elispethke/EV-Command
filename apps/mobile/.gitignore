@@ -78,3 +78,6 @@ yarn-error.log
 .expo
 dist/
 web-build/
+# CNG: ios/ e android/ são gerados por `expo prebuild`
+/ios
+/android
