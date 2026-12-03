@@ -1,4 +1,4 @@
-import { forgotSchema, loginSchema, registerSchema } from '../src/features/auth/schemas';
+import { forgotSchema, loginSchema, registerSchema } from '@/features/authentication/schemas/authSchemas';
 
 const valid = { fullName: 'Elis Demo', email: 'elis@example.com', password: 'secret123', confirmPassword: 'secret123', acceptTerms: true };
 

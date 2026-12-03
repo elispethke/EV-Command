@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
-import { TrendBadge } from '../src/components/TrendBadge';
-import { colors } from '../src/theme';
+import { TrendBadge } from '@/shared/components/TrendBadge';
+import { colors } from '@/shared/theme';
 
 // Regressão da revisão: a UI nunca deve mostrar "boa notícia" quando o dado é ruim.
 describe('TrendBadge', () => {

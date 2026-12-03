@@ -46,7 +46,7 @@ Find charging stations on a live map, watch a charge session in real time, plan 
   </tr>
 </table>
 
-> Vehicle, station and consumption data are **simulated** (see `apps/mobile/src/data`). Authentication and the user profile are real Firebase services.
+> Vehicle, station and consumption data are **simulated** (see the `data/` folder of each feature). Authentication and the user profile are real Firebase services.
 
 ## Tech stack
 
@@ -69,15 +69,14 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 ev-command/
 ├── apps/mobile/
 │   ├── src/
-│   │   ├── components/        # design-system primitives and charts (Button, Card, AreaChart, charging/…)
-│   │   ├── features/auth/     # auth screens, form schemas, session bootstrap and store
-│   │   ├── screens/           # Dashboard, Stations, Route, Analytics, Profile, Charging session
-│   │   ├── navigation/        # Root → Auth / Main navigators, custom tab bar
-│   │   ├── services/firebase/ # auth, Firestore and emulator wiring
-│   │   ├── store/             # Zustand stores (charging, settings)
-│   │   ├── utils/             # pure logic: charging rules, geo helpers
-│   │   ├── theme/             # colors, spacing and typography tokens
-│   │   └── data/              # simulated data and route geometry
+│   │   ├── app/               # composition root: App, providers, navigators, custom tab bar
+│   │   ├── features/          # one folder per feature, each self-contained (see below)
+│   │   │   ├── authentication/  analytics/  charging/  home/
+│   │   │   └── profile/  route-planner/  stations/
+│   │   ├── shared/            # genuinely reusable pieces: components, hooks, styles, theme, types, utils
+│   │   ├── services/firebase/ # global Firebase infrastructure (emulator wiring)
+│   │   ├── assets/images/     # photos used by the UI
+│   │   └── types/             # ambient type declarations
 │   ├── __tests__/             # Jest suites
 │   └── .maestro/              # E2E flows, subflows and helper scripts
 ├── firestore.rules            # least-privilege security rules
@@ -85,11 +84,25 @@ ev-command/
 └── docs/                      # setup guide and screenshots
 ```
 
+Each feature owns everything it needs and exposes a small public API through its `index.ts`:
+
+```
+features/charging/
+├── components/   # ChargingVisual/, MetricTile/ … (Component.tsx + .styles.ts + .types.ts + index.ts)
+├── screens/      # ChargingSessionScreen/ (same four-file layout)
+├── hooks/        # useChargingSession, useChargingSimulation
+├── store/        # Zustand store
+├── utils/ data/ types/ …
+└── index.ts
+```
+
+Imports use the `@/` alias (`@/shared/components`, `@/features/charging`). Features import each other only through their `index.ts`, and nothing imports from `app/`.
+
 Design decisions worth calling out:
 
-- **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` with no React dependency.
-- **One source of truth for the look.** All colors, spacing and type sizes come from `theme/`, and screens are composed from shared components.
-- **Session-gated navigation.** `RootNavigator` renders the Auth or Main stack only after the session state is known.
+- **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` folders with no React dependency.
+- **One source of truth for the look.** All colors, spacing and type sizes come from `shared/theme`, every component keeps its styles in a `.styles.ts` file built with `StyleSheet.create`, and screens are composed from shared components.
+- **Session-gated navigation.** `app/navigation/RootNavigator` renders the Auth or Main stack only after the session state is known.
 - **Secure by default.** Firestore rules let each user read and write only their own profile, validate the document shape on create, forbid deletes, and deny everything else.
 
 ## Getting started

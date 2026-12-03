@@ -1,4 +1,4 @@
-import { chargePowerKw, estimateRemainingMinutes, formatDuration, rangeKm } from '../src/utils/charging';
+import { chargePowerKw, estimateRemainingMinutes, formatDuration, rangeKm } from '@/features/charging/utils/charging';
 
 describe('regras de recarga', () => {
   it('mantém potência de pico até 80% e reduz depois', () => {

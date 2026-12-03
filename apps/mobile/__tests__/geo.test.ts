@@ -1,4 +1,4 @@
-import { haversineKm, nearestIndex } from '../src/utils/geo';
+import { haversineKm, nearestIndex } from '@/shared/utils/geo';
 
 describe('geo', () => {
   it('haversine: Porto → Lisboa em linha reta ≈ 274 km', () => {

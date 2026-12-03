@@ -1,13 +1,14 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import App from '../src/App';
-import { useAuthStore } from '../src/features/auth/authStore';
-import * as fbAuth from '../src/services/firebase/auth';
+import App from '@/app/App';
+import { useAuthStore } from '@/features/authentication/store/authStore';
+import * as fbAuth from '@/features/authentication/services/authService';
+import { AuthUser } from '@/features/authentication/types/auth.types';
 
 // O módulo do Firebase é substituído: os testes cobrem NOSSA lógica (fluxo, validação, rotas),
 // não o SDK nativo. A integração real foi validada no simulador contra o projeto Firebase.
-jest.mock('../src/services/firebase/auth', () => ({
+jest.mock('@/features/authentication/services/authService', () => ({
   onAuthChanged: jest.fn(),
   signInWithEmail: jest.fn(),
   signUpWithEmail: jest.fn(),
@@ -17,13 +18,13 @@ jest.mock('../src/services/firebase/auth', () => ({
   authErrorMessage: jest.fn((e: { code?: string }) => (e?.code === 'auth/invalid-credential' ? 'Incorrect email or password.' : 'Something went wrong. Please try again.')),
 }));
 
-jest.mock('../src/services/firebase/emulator', () => ({ connectEmulatorsIfEnabled: jest.fn() }));
+jest.mock('@/services/firebase/emulator', () => ({ connectEmulatorsIfEnabled: jest.fn() }));
 
 const fb = fbAuth as jest.Mocked<typeof fbAuth>;
-const fakeUser = { uid: 'u1', displayName: 'Elis Demo', email: 'elis@example.com' } as unknown as fbAuth.AuthUser;
+const fakeUser = { uid: 'u1', displayName: 'Elis Demo', email: 'elis@example.com' } as unknown as AuthUser;
 
-let emitAuth: (u: fbAuth.AuthUser | null) => void = () => {};
-function mockAuthListener(initial: fbAuth.AuthUser | null) {
+let emitAuth: (u: AuthUser | null) => void = () => {};
+function mockAuthListener(initial: AuthUser | null) {
   fb.onAuthChanged.mockImplementation((cb) => { emitAuth = cb; cb(initial); return () => {}; });
 }
 const resetStore = (patch: Partial<ReturnType<typeof useAuthStore.getState>> = {}) =>

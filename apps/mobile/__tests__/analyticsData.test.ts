@@ -1,4 +1,4 @@
-import { getSeries } from '../src/data/analyticsData';
+import { getSeries } from '@/features/analytics/data/analyticsData';
 
 describe('analyticsData', () => {
   it('cada período tem tamanho e valores próprios (o gráfico muda de verdade)', () => {

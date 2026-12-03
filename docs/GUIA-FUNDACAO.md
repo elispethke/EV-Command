@@ -28,7 +28,7 @@ Ambiente: macOS, Node 20+, Xcode, simulador iPhone 17 Pro, pnpm 10.
 4. Pods: `cd apps/mobile/ios && pod install && cd ..`
 5. Primeiro build: `pnpm --filter EvCommand ios --simulator "iPhone 17 Pro"`
 6. Metro à parte (recomendado): `pnpm --filter EvCommand exec react-native start --reset-cache`
-7. Apagar o `App.tsx` do template e apontar o `index.js` para `./src/App`
+7. Apagar o `App.tsx` do template e apontar o `index.js` para `./src/app/App`
 
 Versões: react-native 0.88.1, react 19.3.0, typescript 6.
 
@@ -88,7 +88,7 @@ Usa `npx firebase-tools@latest` (não precisa instalar global).
 11. Conferir usuários: `npx firebase-tools@latest auth:export /tmp/u.json --format=json --project ev-command-app`
 
 ## 7. Imagens e assets
-1. Fotos em `apps/mobile/src/assets/` (jpg).
+1. Fotos em `apps/mobile/src/assets/images/` (jpg).
 2. Recorte/ajuste de imagem foi feito com Python + Pillow (`pip install pillow`).
 3. Rota real dos mapas: API pública do OSRM (`curl` na rota Porto→Lisboa, salvo como arquivo estático no projeto).
 
