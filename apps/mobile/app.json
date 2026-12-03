@@ -1,4 +1,9 @@
 {
   "name": "EvCommand",
-  "displayName": "EvCommand"
+  "displayName": "EvCommand",
+  "expo": {
+    "name": "EvCommand",
+    "slug": "ev-command",
+    "version": "0.0.1"
+  }
 }

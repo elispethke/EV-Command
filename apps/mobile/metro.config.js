@@ -1,5 +1,6 @@
 const path = require('path');
-const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const { getDefaultConfig } = require('expo/metro-config');
+const { mergeConfig } = require('@react-native/metro-config');
 
 // Monorepo: as dependências ficam hoisted em ev-command/node_modules,
 // então o Metro precisa observar e resolver pacotes a partir da raiz.

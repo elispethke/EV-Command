@@ -1,5 +1,5 @@
 module.exports = {
-  presets: ['module:@react-native/babel-preset'],
+  presets: ['babel-preset-expo'],
   plugins: [
     // Zod 4 usa `export * as ns from`, que o preset do RN não transforma sozinho.
     '@babel/plugin-transform-export-namespace-from',
