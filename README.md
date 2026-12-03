@@ -8,7 +8,7 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/unit_tests-33_passing-2EA44F)
+![Tests](https://img.shields.io/badge/unit_tests-66_passing-2EA44F)
 ![E2E](https://img.shields.io/badge/E2E-Maestro-6E5CFF)
 
 <img src="docs/screenshots/overview.jpg" alt="EV Command screens: splash, home, charging session, stations map and analytics" width="100%">
@@ -61,6 +61,7 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 | Maps | `react-native-maps` |
 | Backend | Firebase Auth (email/password + Google) and Cloud Firestore, via React Native Firebase |
 | Quality | Jest + React Native Testing Library, ESLint, Prettier, `tsc --noEmit`, GitHub Actions CI, Git hooks (Conventional Commits) |
+| Monitoring | Sentry (`@sentry/react-native`), opt-in by DSN |
 | E2E | Maestro against the Firebase Emulator Suite |
 | Tooling | pnpm workspaces monorepo |
 
@@ -102,7 +103,7 @@ Imports use the `@/` alias (`@/shared/components`, `@/features/charging`). Featu
 Design decisions are recorded in [`docs/adr`](docs/adr/README.md). Worth calling out:
 
 - **Server state goes through one boundary.** Screens call `use…Query` hooks (TanStack Query) backed by `services/api`; they render loading, error (with retry) and content states. Swapping the simulated data for a real API touches the service functions only.
-- **Resilience.** A top-level `ErrorBoundary` catches render errors and offers a retry; `logger` is the single exit for logs and can forward errors to a monitoring service.
+- **Resilience.** A top-level `ErrorBoundary` catches render errors and offers a retry; `logger` is the single exit for logs and forwards errors to Sentry when `EXPO_PUBLIC_SENTRY_DSN` is set (copy `apps/mobile/.env.example` to `.env`). Without a DSN nothing is sent. Events carry only the Firebase uid, never email or IP.
 - **Internationalization.** English and Portuguese with i18next and compile-time checked keys; switch it in Profile → Preferences.
 - **Environments.** `development`, `staging` and `production` profiles in `eas.json` set `EXPO_PUBLIC_APP_ENV`, read through `shared/config`.
 - **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` folders with no React dependency.
@@ -173,7 +174,7 @@ The E2E suite covers the splash and slide-to-enter, login validation and wrong c
 - [ ] Android build with Firebase config
 - [ ] Push notifications for charge completion
 - [x] CI pipeline running typecheck, lint, tests and a bundle check on every push
-- [ ] Crash reporting (register a reporter with `setErrorReporter`, e.g. Sentry)
+- [x] Crash reporting with Sentry (enabled by setting `EXPO_PUBLIC_SENTRY_DSN`)
 
 ## Author
 

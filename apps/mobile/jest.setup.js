@@ -50,3 +50,6 @@ jest.mock('react-native-maps', () => {
   const MapView = React.forwardRef((props, ref) => React.createElement(View, { ...props, ref }, props.children));
   return { __esModule: true, default: MapView, Marker: Box, Polyline: () => null };
 });
+
+// O Sentry depende de módulo nativo: nos testes ele é substituído por um mock sem efeitos.
+jest.mock('@sentry/react-native', () => ({ init: jest.fn(), captureException: jest.fn(), setUser: jest.fn(), wrap: (c) => c }));

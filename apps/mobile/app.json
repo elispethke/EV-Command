@@ -20,10 +20,23 @@
     },
     "plugins": [
       "expo-dev-client",
-      ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
-      ["@react-native-google-signin/google-signin", { "iosUrlScheme": "com.googleusercontent.apps.61233684895-7289en0fee53gq7755ofcbejnf46ip2n" }]
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.61233684895-7289en0fee53gq7755ofcbejnf46ip2n"
+        }
+      ],
+      "@sentry/react-native/expo"
     ]
   }
 }

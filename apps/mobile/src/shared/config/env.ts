@@ -15,4 +15,6 @@ export const appConfig = {
   queryRetries: isTest ? 0 : 1,
   // Força o idioma (ex.: E2E em inglês); sem valor, usa o idioma do aparelho.
   localeOverride: process.env.EXPO_PUBLIC_LOCALE,
+  // DSN do Sentry. Sem valor (ou nos testes) o monitoramento fica desligado.
+  sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
 } as const;

@@ -5,6 +5,7 @@ declare const process: {
     EV_EMULATOR?: string;
     EXPO_PUBLIC_APP_ENV?: string;
     EXPO_PUBLIC_LOCALE?: string;
+    EXPO_PUBLIC_SENTRY_DSN?: string;
     NODE_ENV?: string;
   };
 };
