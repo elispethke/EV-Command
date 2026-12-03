@@ -1,0 +1,1 @@
+export { FundoAutenticacao } from './FundoAutenticacao';

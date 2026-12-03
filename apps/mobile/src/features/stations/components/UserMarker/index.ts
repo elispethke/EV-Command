@@ -1,1 +1,0 @@
-export { UserMarker } from './UserMarker';

@@ -8,7 +8,7 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 ![React Native](https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black)
-![Tests](https://img.shields.io/badge/unit_tests-66_passing-2EA44F)
+![Tests](https://img.shields.io/badge/unit_tests-64_passing-2EA44F)
 ![E2E](https://img.shields.io/badge/E2E-Maestro-6E5CFF)
 
 <img src="docs/screenshots/overview.jpg" alt="EV Command screens: splash, home, charging session, stations map and analytics" width="100%">
@@ -61,40 +61,47 @@ Find charging stations on a live map, watch a charge session in real time, plan 
 | Maps | `react-native-maps` |
 | Backend | Firebase Auth (email/password + Google) and Cloud Firestore, via React Native Firebase |
 | Quality | Jest + React Native Testing Library, ESLint, Prettier, `tsc --noEmit`, GitHub Actions CI, Git hooks (Conventional Commits) |
-| Monitoring | Sentry (`@sentry/react-native`), opt-in by DSN |
 | E2E | Maestro against the Firebase Emulator Suite |
-| Tooling | pnpm workspaces monorepo |
+| Tooling | pnpm, single package at the repo root |
 
 ## Architecture
 
+A single package at the repository root. **Folders are in English; files, components, hooks and stores are named in Portuguese** (e.g. `features/charging/screens/ChargingSessionScreen/TelaSessaoRecarga.tsx`), so the domain reads at a glance. The full "where is everything" guide, with old → new names, is in [`docs/MAPA-DE-PASTAS.md`](docs/MAPA-DE-PASTAS.md) (Portuguese).
+
 ```
 ev-command/
-├── apps/mobile/
-│   ├── src/
-│   │   ├── app/               # composition root: App, providers, navigators, custom tab bar
-│   │   ├── features/          # one folder per feature, each self-contained (see below)
-│   │   │   ├── authentication/  analytics/  charging/  home/
-│   │   │   └── profile/  route-planner/  stations/
-│   │   ├── shared/            # genuinely reusable pieces: components, config, hooks, i18n, styles, theme, types, utils
-│   │   ├── services/          # global infrastructure: api/ (data boundary, QueryClient), firebase/ (emulator wiring)
-│   │   ├── assets/images/     # photos used by the UI
-│   │   └── types/             # ambient type declarations
-│   ├── __tests__/             # Jest suites
-│   └── .maestro/              # E2E flows, subflows and helper scripts
-├── firestore.rules            # least-privilege security rules
-├── firebase.json              # emulator configuration
-└── docs/                      # setup guide and screenshots
+├── src/
+│   ├── app/               # composition root: App.tsx, providers/, navigation/ (navigators, tab bar)
+│   ├── features/          # one folder per feature, each self-contained
+│   │   ├── authentication/  # splash, login, sign-up, password reset, session + Firestore profile
+│   │   ├── home/          # vehicle status and quick actions
+│   │   ├── charging/      # live charge session (energy ring, waves, particles)
+│   │   ├── stations/      # stations map and list
+│   │   ├── route/         # route planner
+│   │   ├── analytics/     # analytics charts
+│   │   └── profile/       # profile, vehicle, preferences, security, help
+│   ├── shared/            # reusable pieces: components, theme, i18n, config, hooks, utils, styles, types
+│   ├── infrastructure/    # global plumbing: api/ (data boundary, QueryClient), firebase/ (emulators)
+│   ├── assets/images/     # images shared by more than one feature
+│   └── types/             # ambient type declarations
+├── .maestro/  e2e.sh      # E2E flows (Maestro)
+├── config/                # Firebase files (git-ignored)
+├── docs/                  # ADRs, folder map, setup guide, screenshots
+├── firestore.rules  firebase.json
+└── app.json  app.config.js  eas.json  package.json  tsconfig.json  jest.config.js  …
 ```
 
 Each feature owns everything it needs and exposes a small public API through its `index.ts`:
 
 ```
 features/charging/
-├── components/   # ChargingVisual/, MetricTile/ … (Component.tsx + .styles.ts + .types.ts + index.ts)
-├── screens/      # ChargingSessionScreen/ (same four-file layout)
-├── hooks/        # useChargingSession, useChargingSimulation
-├── store/        # Zustand store
-├── utils/ data/ types/ …
+├── screens/       # ChargingSessionScreen/TelaSessaoRecarga.tsx
+├── components/    # ChargingVisual/VisualRecarga.tsx, EnergyBeam/FeixeEnergia.tsx …
+│                  #   (each folder: Nome.tsx + Nome.estilos.ts + Nome.tipos.ts + index.ts)
+├── hooks/         # useSessaoRecarga, useSimulacaoRecarga
+├── store/         # armazenamentoRecarga (Zustand)
+├── data/ utils/ types/ constants/ images/
+├── __tests__/     # the tests of this feature
 └── index.ts
 ```
 
@@ -102,13 +109,13 @@ Imports use the `@/` alias (`@/shared/components`, `@/features/charging`). Featu
 
 Design decisions are recorded in [`docs/adr`](docs/adr/README.md). Worth calling out:
 
-- **Server state goes through one boundary.** Screens call `use…Query` hooks (TanStack Query) backed by `services/api`; they render loading, error (with retry) and content states. Swapping the simulated data for a real API touches the service functions only.
-- **Resilience.** A top-level `ErrorBoundary` catches render errors and offers a retry; `logger` is the single exit for logs and forwards errors to Sentry when `EXPO_PUBLIC_SENTRY_DSN` is set (copy `apps/mobile/.env.example` to `.env`). Without a DSN nothing is sent. Events carry only the Firebase uid, never email or IP.
+- **Server state goes through one boundary.** Screens call `useConsulta…` hooks (TanStack Query) backed by each feature's `services/`; they render loading, error (with retry) and content states. Swapping the simulated data for a real API touches the service functions only.
+- **Resilience.** A top-level `LimiteDeErro` (error boundary) catches render errors and offers a retry; `logger` is the single exit for logs and accepts a pluggable error reporter (`setErrorReporter`), so a monitoring service can be added without touching call sites.
 - **Internationalization.** English and Portuguese with i18next and compile-time checked keys; switch it in Profile → Preferences.
 - **Environments.** `development`, `staging` and `production` profiles in `eas.json` set `EXPO_PUBLIC_APP_ENV`, read through `shared/config`.
 - **Business logic is pure and tested.** Charging power taper, ETA and geo calculations live in `utils/` folders with no React dependency.
-- **One source of truth for the look.** All colors, spacing and type sizes come from `shared/theme`, every component keeps its styles in a `.styles.ts` file built with `StyleSheet.create`, and screens are composed from shared components.
-- **Session-gated navigation.** `app/navigation/RootNavigator` renders the Auth or Main stack only after the session state is known.
+- **One source of truth for the look.** All colors, spacing and type sizes come from `shared/theme`, every component keeps its styles in a `.estilos.ts` file built with `StyleSheet.create`, and screens are composed from shared components.
+- **Session-gated navigation.** `app/navigation/NavegadorRaiz` renders the Auth or Main stack only after the session state is known.
 - **Secure by default.** Firestore rules let each user read and write only their own profile, validate the document shape on create, forbid deletes, and deny everything else.
 
 ## Getting started
@@ -123,16 +130,18 @@ The project uses **Expo (SDK 58) with Continuous Native Generation**: `ios/` and
 
 ```bash
 pnpm install
-# put your Firebase files in apps/mobile/config/ (see below), then:
+# put your Firebase files in config/ (see below), then build the dev client once per device:
 
-pnpm mobile ios --device   # prebuild, build and install on a connected iPhone (or omit --device for the simulator)
-pnpm mobile start          # Metro for the dev client (expo start --dev-client)
+pnpm ios --device   # prebuild, build and install on a connected iPhone (omit --device for the simulator)
+
+# day to day, from the project folder:
+expo start --dev-client
 ```
 
 Cloud builds with EAS (no local Xcode/Android Studio needed):
 
 ```bash
-pnpm mobile exec eas build --profile development --platform ios   # installable dev build (needs an Apple Developer account for devices)
+pnpm exec eas build --profile development --platform ios   # installable dev build (needs an Apple Developer account for devices)
 ```
 
 ### Firebase configuration
@@ -143,14 +152,14 @@ To run against your own Firebase project:
 
 1. Create a Firebase project and register an iOS app with bundle id `com.evcommand.app`.
 2. Enable **Authentication** (email/password and Google) and **Firestore**.
-3. Download `GoogleService-Info.plist` into `apps/mobile/config/` (and `google-services.json` there too for Android). `app.config.js` wires them into the generated projects; on EAS, provide them through the `GOOGLE_SERVICES_PLIST` / `GOOGLE_SERVICES_JSON` file env vars.
+3. Download `GoogleService-Info.plist` into `config/` (and `google-services.json` there too for Android). `app.config.js` wires them into the generated projects; on EAS, provide them through the `GOOGLE_SERVICES_PLIST` / `GOOGLE_SERVICES_JSON` file env vars.
 4. Update `.firebaserc` with your project id and deploy the rules: `npx firebase-tools deploy --only firestore:rules`.
 
 To run **without any real backend**, use the emulators:
 
 ```bash
 npx -y firebase-tools@14 emulators:start --only auth,firestore --project ev-command-app
-EV_EMULATOR=1 pnpm mobile start:metro --reset-cache
+EV_EMULATOR=1 expo start --dev-client --clear
 ```
 
 ## Quality
@@ -161,7 +170,7 @@ pnpm lint            # ESLint
 pnpm format:check    # Prettier
 pnpm test            # unit, hook and component tests
 pnpm test:coverage   # same, with a coverage report and thresholds
-pnpm mobile e2e      # Maestro flows against the emulators (needs a booted simulator)
+pnpm e2e      # Maestro flows against the emulators (needs a booted simulator)
 ```
 
 CI (`.github/workflows/ci.yml`) runs typecheck, lint, format check, tests with coverage and an iOS Metro bundle on every push and pull request. `pnpm install` also points Git at `.githooks/`: a pre-commit hook runs the same static checks and a commit-msg hook enforces [Conventional Commits](https://www.conventionalcommits.org).
@@ -174,7 +183,7 @@ The E2E suite covers the splash and slide-to-enter, login validation and wrong c
 - [ ] Android build with Firebase config
 - [ ] Push notifications for charge completion
 - [x] CI pipeline running typecheck, lint, tests and a bundle check on every push
-- [x] Crash reporting with Sentry (enabled by setting `EXPO_PUBLIC_SENTRY_DSN`)
+- [ ] Crash reporting (the `logger` accepts a reporter through `setErrorReporter`)
 
 ## Author
 

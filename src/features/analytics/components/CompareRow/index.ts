@@ -1,0 +1,1 @@
+export { LinhaComparacao } from './LinhaComparacao';

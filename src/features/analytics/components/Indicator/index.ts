@@ -1,0 +1,1 @@
+export { Indicador } from './Indicador';

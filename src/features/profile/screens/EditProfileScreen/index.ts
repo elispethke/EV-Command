@@ -1,0 +1,1 @@
+export { TelaEditarPerfil } from './TelaEditarPerfil';

@@ -17,3 +17,27 @@ firebase-debug.log
 .claude/
 ev-command-mvp.html
 screens.webp
+
+# Expo / React Native
+.expo
+dist/
+web-build/
+coverage/
+*.jsbundle
+.metro-health-check*
+
+# CNG: ios/ e android/ são gerados por `expo prebuild`
+/ios
+/android
+
+# Xcode / Android / Ruby
+build/
+xcuserdata
+DerivedData
+*.ipa
+.gradle
+.idea
+local.properties
+.cxx/
+**/Pods/
+/vendor/bundle/

@@ -1,0 +1,1 @@
+export { TelaMeuVeiculo } from './TelaMeuVeiculo';

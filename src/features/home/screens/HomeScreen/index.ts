@@ -1,0 +1,1 @@
+export { TelaInicio } from './TelaInicio';

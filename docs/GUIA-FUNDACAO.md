@@ -12,30 +12,26 @@ Ambiente: macOS, Node 20+, Xcode, simulador iPhone 17 Pro, pnpm 10.
 6. Maestro: `curl -fsSL https://get.maestro.mobile.dev | bash` e `maestro --version` (usado: 2.11.0)
 7. Xcode + simulador: `xcrun simctl list devices`
 
-## 1. Monorepo
+## 1. Projeto (pacote único na raiz)
 1. `mkdir ev-command && cd ev-command && git init`
-2. `pnpm init` (campo `"private": true` e `"packageManager": "pnpm@10.18.3"`)
-3. Arquivo `pnpm-workspace.yaml` com `packages: ["apps/*"]`
-4. Arquivo `.npmrc` com `node-linker=hoisted` (o Metro/Pods do React Native não resolvem o layout padrão do pnpm)
-5. `.gitignore`: node_modules, .DS_Store, *.log, .pnpm-store, GoogleService-Info.plist, google-services.json, .env, .env.*, .firebase/, firebase-debug.log, .maestro/report.xml
-6. Scripts na raiz: `mobile`, `typecheck`, `lint`, `test` (todos delegando ao app)
+2. Arquivo `.npmrc` com `node-linker=hoisted` (o Metro/Pods do React Native não resolvem o layout padrão do pnpm)
+3. `.gitignore`: node_modules, .DS_Store, *.log, .pnpm-store, GoogleService-Info.plist, google-services.json, .env, .env.*, .firebase/, firebase-debug.log, .maestro/report.xml, /ios, /android
+4. Não há monorepo nem `pnpm-workspace.yaml`: o app inteiro fica direto na raiz.
 
-## 2. App React Native (CLI, TypeScript)
-1. `mkdir apps && cd apps`
-2. `npx @react-native-community/cli@latest init EvCommand --directory mobile --pm npm --skip-install`
-   (o `--pm npm --skip-install` evita o erro do CLI com pnpm)
-3. `cd ..` e `pnpm install` (na raiz)
-4. Pods: `cd apps/mobile/ios && pod install && cd ..`
-5. Primeiro build: `pnpm --filter EvCommand ios --simulator "iPhone 17 Pro"`
-6. Metro à parte (recomendado): `pnpm --filter EvCommand exec react-native start --reset-cache`
-7. Apagar o `App.tsx` do template e apontar o `index.js` para `./src/app/App`
+## 2. App (Expo, TypeScript)
+1. Crie o app na raiz (já com `package.json`, `app.json`, `index.js`, `tsconfig.json`); `pnpm install`
+2. `package.json`: `"name": "EvCommand"`, `"packageManager": "pnpm@10.18.3"` e os scripts `start`, `ios`, `android`, `typecheck`, `lint`, `test`, `format`, `e2e`
+3. `app.json` com os ids que o Firebase usa: `com.evcommand.app` (iOS) e `com.evcommand` (Android)
+4. `ios/` e `android/` são gerados por `expo prebuild` (ficam fora do Git)
+5. Apontar o `index.js` para `./src/app/App`
+6. Rodar: dentro da pasta do projeto, `expo start`
 
-Versões: react-native 0.88.1, react 19.3.0, typescript 6.
+Versões: Expo SDK 58, react-native 0.88.1, react 19.3.0, typescript 6.
 
-## 3. Metro no monorepo
-1. No `metro.config.js`: `watchFolders` = raiz do workspace; `resolver.nodeModulesPaths` = node_modules do app + da raiz.
+## 3. Metro
+1. Projeto de pacote único: `metro.config.js` usa só `getDefaultConfig(__dirname)` do Expo.
 
-## 4. Dependências do app (todas com `pnpm add` dentro de `apps/mobile`)
+## 4. Dependências do app (todas com `pnpm add` na raiz)
 **Navegação**
 - `pnpm add @react-navigation/native @react-navigation/bottom-tabs @react-navigation/native-stack react-native-screens react-native-safe-area-context`
 
@@ -63,7 +59,7 @@ Versões: react-native 0.88.1, react 19.3.0, typescript 6.
 - `pnpm add -D @babel/plugin-transform-export-namespace-from babel-plugin-transform-inline-environment-variables`
 - `pnpm add -D @testing-library/react-native` (os de Jest, ESLint, TypeScript e Prettier já vêm no template)
 
-Depois de instalar libs nativas, SEMPRE: `cd apps/mobile/ios && pod install` e refazer o build do iOS.
+Depois de instalar libs nativas, SEMPRE: `expo prebuild` (gera o `ios/` e instala os pods) e refazer o build do iOS.
 
 ## 5. Ajustes de build que foram necessários
 1. Zod 4 no Metro: plugin `@babel/plugin-transform-export-namespace-from` no `babel.config.js`.
@@ -88,7 +84,7 @@ Usa `npx firebase-tools@latest` (não precisa instalar global).
 11. Conferir usuários: `npx firebase-tools@latest auth:export /tmp/u.json --format=json --project ev-command-app`
 
 ## 7. Imagens e assets
-1. Fotos em `apps/mobile/src/assets/images/` (jpg).
+1. Fotos em `src/assets/images/` (compartilhadas) ou `src/features/<feature>/images/` (jpg).
 2. Recorte/ajuste de imagem foi feito com Python + Pillow (`pip install pillow`).
 3. Rota real dos mapas: API pública do OSRM (`curl` na rota Porto→Lisboa, salvo como arquivo estático no projeto).
 
@@ -104,7 +100,7 @@ Usa `npx firebase-tools@latest` (não precisa instalar global).
 1. Os emuladores precisam do Java 17+ e de `firebase-tools@14` (o 15 exige Java 21): `npx -y firebase-tools@14 emulators:start --only auth,firestore --project ev-command-app`
 2. O app só aponta para os emuladores quando o Metro sobe com a variável: `EV_EMULATOR=1 pnpm --filter EvCommand exec react-native start --reset-cache`
    (mecanismo: plugin `babel-plugin-transform-inline-environment-variables` + um módulo que conecta Auth/Firestore ao `localhost` 9099/8080)
-3. Pasta `apps/mobile/.maestro/` com: `config.yaml`, `flows/`, `subflows/`, `scripts/` (JS que gera e-mail único e confere o perfil no Firestore Emulator)
+3. Pasta `.maestro/` com: `config.yaml`, `flows/`, `subflows/`, `scripts/` (JS que gera e-mail único e confere o perfil no Firestore Emulator)
 4. Rodar um fluxo: `maestro test .maestro/flows/01_splash_enter_login.yaml`
 5. Rodar todos: `maestro test .maestro --format junit --output .maestro/report.xml`
 6. Tudo de uma vez (Metro com emulador + emuladores + Maestro): `pnpm --filter EvCommand e2e` (script `e2e.sh` que usa `firebase emulators:exec`)
@@ -124,4 +120,4 @@ Usa `npx firebase-tools@latest` (não precisa instalar global).
 2. Nunca versionar o plist, `.env` e chaves.
 
 ## Ordem sugerida para você refazer
-Ferramentas → monorepo → app RN → Metro → dependências (por grupo, com pod install) → ajustes de build → Firebase → qualidade (Jest) → emuladores + Maestro.
+Ferramentas → projeto → app RN → Metro → dependências (por grupo, com pod install) → ajustes de build → Firebase → qualidade (Jest) → emuladores + Maestro.

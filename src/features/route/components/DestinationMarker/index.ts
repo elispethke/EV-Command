@@ -1,0 +1,1 @@
+export { MarcadorDestino } from './MarcadorDestino';

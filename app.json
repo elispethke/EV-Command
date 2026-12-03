@@ -1,0 +1,41 @@
+{
+  "name": "EvCommand",
+  "displayName": "EvCommand",
+  "expo": {
+    "name": "EvCommand",
+    "slug": "ev-command",
+    "version": "0.0.1",
+    "scheme": "evcommand",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.evcommand.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "EV Command uses your location to find nearby charging stations."
+      }
+    },
+    "android": {
+      "package": "com.evcommand"
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.61233684895-7289en0fee53gq7755ofcbejnf46ip2n"
+        }
+      ]
+    ]
+  }
+}

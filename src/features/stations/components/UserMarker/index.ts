@@ -1,0 +1,1 @@
+export { MarcadorUsuario } from './MarcadorUsuario';

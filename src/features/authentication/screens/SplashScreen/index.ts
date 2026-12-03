@@ -1,0 +1,1 @@
+export { TelaSplash } from './TelaSplash';

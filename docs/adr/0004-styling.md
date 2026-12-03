@@ -6,7 +6,7 @@
 React Native has no CSS. The options are `StyleSheet`, utility-class libraries (NativeWind) or CSS-in-JS.
 
 ## Decision
-Plain `StyleSheet.create`, in a `.styles.ts` file next to each component, built from tokens in `shared/theme` (colors, spacing, radius, typography). Dynamic values (computed sizes, animated styles) stay inline; everything static is in the styles file.
+Plain `StyleSheet.create`, in a `.estilos.ts` file next to each component, built from tokens in `shared/theme` (`colors`, `spacing`, `radius`, `typography`). Dynamic values (computed sizes, animated styles) stay inline; everything static is in the styles file.
 
 ## Consequences
 - No runtime styling cost and no extra dependency; styles are typed by TypeScript.

@@ -1,0 +1,1 @@
+export { LinhaConfiguracao } from './LinhaConfiguracao';

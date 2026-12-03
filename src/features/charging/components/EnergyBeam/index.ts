@@ -1,0 +1,1 @@
+export { FeixeEnergia } from './FeixeEnergia';

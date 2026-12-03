@@ -1,0 +1,1 @@
+export { BotaoGoogle } from './BotaoGoogle';

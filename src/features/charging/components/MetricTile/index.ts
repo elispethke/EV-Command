@@ -1,0 +1,1 @@
+export { CartaoMetrica } from './CartaoMetrica';

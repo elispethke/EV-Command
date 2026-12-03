@@ -1,0 +1,1 @@
+export { TelaAnalises } from './TelaAnalises';

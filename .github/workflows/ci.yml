@@ -33,17 +33,17 @@ jobs:
         run: pnpm lint
 
       - name: Format check
-        run: pnpm --filter EvCommand format:check
+        run: pnpm format:check
 
       - name: Tests with coverage
-        run: pnpm --filter EvCommand test:coverage
+        run: pnpm test:coverage
 
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: apps/mobile/coverage/lcov-report
+          path: coverage/lcov-report
           if-no-files-found: ignore
 
   bundle:
@@ -60,5 +60,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Export bundle (valida aliases, assets e imports)
-        working-directory: apps/mobile
         run: pnpm exec expo export --platform ios --output-dir /tmp/ev-export

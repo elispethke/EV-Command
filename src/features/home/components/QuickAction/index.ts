@@ -1,0 +1,1 @@
+export { AcaoRapida } from './AcaoRapida';

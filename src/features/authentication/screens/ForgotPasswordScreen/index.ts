@@ -1,0 +1,1 @@
+export { TelaEsqueciSenha } from './TelaEsqueciSenha';

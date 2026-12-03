@@ -1,0 +1,1 @@
+export { ConteudoAnalises } from './ConteudoAnalises';

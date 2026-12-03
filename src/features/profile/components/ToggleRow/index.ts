@@ -1,0 +1,1 @@
+export { LinhaAlternancia } from './LinhaAlternancia';

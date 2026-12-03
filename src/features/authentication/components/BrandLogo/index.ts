@@ -1,0 +1,1 @@
+export { LogoMarca } from './LogoMarca';

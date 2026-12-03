@@ -1,0 +1,1 @@
+export { TelaSeguranca } from './TelaSeguranca';

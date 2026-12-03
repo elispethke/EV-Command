@@ -1,0 +1,22 @@
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { DegradeSuaveProps } from './DegradeSuave.tipos';
+
+// Degradê em SVG (sem dependência nativa extra): funde a foto do carro ao fundo grafite.
+export function DegradeSuave({ color, direction = 'down', strength = 0.5, style }: DegradeSuaveProps) {
+  const id = `fade-${direction}`;
+  const [from, to] = direction === 'down' ? [0, 1] : [1, 0];
+  return (
+    <Svg style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={color} stopOpacity={from} />
+          <Stop offset="0.55" stopColor={color} stopOpacity={strength} />
+          <Stop offset="1" stopColor={color} stopOpacity={to} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}

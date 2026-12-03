@@ -5,4 +5,4 @@ cd "$(git rev-parse --show-toplevel)"
 echo "pre-commit: typecheck, lint e format..."
 pnpm typecheck
 pnpm lint
-pnpm --filter EvCommand format:check
+pnpm format:check
